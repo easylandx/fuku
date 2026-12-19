@@ -4,13 +4,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fuku</title>
 <meta name="theme-color" content="#fff6dc">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-:root{--bg:#fff6dc;--paper:#fffdf5;--ink:#3a2f1d;--mute:#8a7a58;--gold:#e0a416;--teal:#16a394;--rose:#e9566f;--violet:#8a63d2;--line:#f0dfae;--r:18px}
+:root{--bg:#fff6dc;--paper:#fffdf5;--ink:#3a2f1d;--mute:#8a7a58;--gold:#e0a416;--teal:#16a394;--rose:#e9566f;--violet:#8a63d2;--line:#f0dfae;--r:18px;--wh:#fff;color-scheme:light}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:0 clamp(16px,4vw,48px) 48px;
 background:radial-gradient(900px 500px at 10% -10%,#ffe3ea 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#d9f4ee 0,transparent 60%),var(--bg)}
@@ -20,10 +19,10 @@ header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:18px 0 10
 .logo{display:flex;align-items:center;gap:10px;font:800 28px Fraunces,Georgia,serif;margin-right:auto}
 .logo svg{width:38px;height:38px}.logo small{display:block;font:400 13px Figtree,sans-serif;color:var(--mute);margin-top:-4px}
 input,textarea,select,button{font:inherit;color:inherit}
-input[type=search],input[type=text],input[type=password],input[type=url],input[type=date],textarea{width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+input[type=search],input[type=text],input[type=password],input[type=url],input[type=date],textarea{width:100%;background:var(--wh);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
 input:focus,textarea:focus,button:focus-visible,.btn:focus-within{outline:3px solid #16a39466;outline-offset:1px}
 #q{max-width:300px}
-.btn,button{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;background:#fff;border:2px solid var(--line);font-weight:600}
+.btn,button{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;background:var(--wh);border:2px solid var(--line);font-weight:600}
 .btn:hover,button:hover{border-color:var(--gold)}
 .pri{background:linear-gradient(135deg,#f6c84c,#ee7c8f);border-color:transparent;color:#3a2410}
 .danger{color:#c0304a}
@@ -33,7 +32,7 @@ input:focus,textarea:focus,button:focus-visible,.btn:focus-within{outline:3px so
 .lay{display:grid;grid-template-columns:210px 1fr;gap:26px;align-items:start}
 nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
 nav button{display:flex;justify-content:space-between;text-align:left;border-radius:12px;border-color:transparent;background:transparent}
-nav button.on{background:#fff;border-color:var(--gold)}nav i{font-style:normal;color:var(--mute);font-weight:400}
+nav button.on{background:var(--wh);border-color:var(--gold)}nav i{font-style:normal;color:var(--mute);font-weight:400}
 nav h4{font-size:15px;margin:14px 6px 4px;color:var(--mute)}
 #grid{columns:260px;column-gap:16px}
 .card{break-inside:avoid;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--gold);border-radius:var(--r);padding:14px 16px;margin:0 0 16px;cursor:pointer}
@@ -52,27 +51,29 @@ dialog::backdrop{background:#3a2f1d55}
 dialog label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 dialog textarea{min-height:130px}dialog h2{margin-bottom:6px}
 .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.acts .l{margin-right:auto}
-.idea{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+.idea{background:var(--wh);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
 #aiout,.msgs{white-space:pre-wrap;overflow-wrap:anywhere}.msgs{max-height:42vh;overflow:auto;margin:10px 0}
-.m{padding:8px 12px;border-radius:14px;margin:6px 0;background:#fff;border:2px solid var(--line)}.m.me{background:#d9f4ee;border-color:#a8e2d9;margin-left:24px}
+.m{padding:8px 12px;border-radius:14px;margin:6px 0;background:var(--wh);border:2px solid var(--line)}.m.me{background:#d9f4ee;border-color:#a8e2d9;margin-left:24px}
 .hint{font-size:13px;color:var(--mute);margin:4px 0}
 #lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}#lock[hidden]{display:none}
 #lock div{background:var(--paper);border:2px solid var(--line);border-radius:26px;padding:28px;width:min(380px,100%);text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}#toast.on{opacity:1}
 @media(max-width:760px){.lay{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:6px}nav button{white-space:nowrap;gap:6px}nav h4{display:none}#q{max-width:none;flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button.on{border-color:var(--gold);background:#fff1c2}dialog{max-height:90vh;overflow:auto}#pv img,#pv video{max-width:100%;border-radius:12px}#pv pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--wh);padding:10px;border-radius:10px}#pv iframe{width:100%;height:380px;border:0;border-radius:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#2b2418;--paper:#352d1f;--ink:#f6ecd4;--mute:#b9a97f;--line:#4a3f2a;--wh:#2f281b;color-scheme:dark}body{background:var(--bg)}.m.me{background:#1f4a43;border-color:#2c6b61}.tg span,button.on{background:#4a3f2a}.tg .due{background:#5a2330;color:#ffc9d3}}
 </style></head><body><div class="wrap">
 <header>
 <div class="logo"><svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c84c"/><stop offset="1" stop-color="#e9708a"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#g)"/><text x="256" y="360" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="320" fill="#fffdf5">F</text></svg><div>Fuku<small data-i="sub"></small></div></div>
 <input type="search" id="q" data-p="search">
 <button id="bIdeas" data-i="ideas"></button><button id="bAsk" data-i="ask"></button><button id="bSet" data-i="set"></button><button id="bLang">ES</button>
 </header>
-<section class="cap"><textarea id="cap" data-p="cap"></textarea>
-<div class="row"><label class="btn">📎 <span data-i="attach"></span><input type="file" id="fi" multiple hidden></label><button class="pri" id="add" data-i="add"></button></div></section>
+<section class="cap"><input type="text" id="subj" data-p="subj" hidden><textarea id="cap" data-p="cap"></textarea>
+<div class="row"><label class="btn">📎 <span data-i="attach"></span><input type="file" id="fi" multiple hidden></label><label class="btn">📁 <span data-i="folder"></span><input type="file" id="fd" webkitdirectory hidden></label><button id="bMail" data-i="mail"></button><button class="pri" id="add" data-i="add"></button></div></section>
 <div class="lay"><nav id="nav"></nav><section id="grid"></section></div>
 </div>
 
-<dialog id="ed"><h2 id="edh"></h2>
+<dialog id="ed"><h2 id="edh"></h2><div id="pv"></div>
 <label data-i="title"></label><input type="text" id="eT">
 <div id="eUw"><label data-i="url"></label><input type="url" id="eU"></div>
 <label data-i="text"></label><textarea id="eX"></textarea>
@@ -80,12 +81,12 @@ dialog textarea{min-height:130px}dialog h2{margin-bottom:6px}
 <label data-i="col"></label><input type="text" id="eC" list="cl"><datalist id="cl"></datalist>
 <label data-i="rem"></label><input type="date" id="eR">
 <label><input type="checkbox" id="eP"> <span data-i="pn"></span></label>
-<div class="acts"><button class="l danger" id="eD" data-i="del"></button><button id="eF" data-i="dl"></button><button id="eN" data-i="cn"></button><button class="pri" id="eS" data-i="sv"></button></div></dialog>
+<div class="acts"><button class="l danger" id="eD" data-i="del"></button><button id="eA"></button><button id="eF" data-i="dl"></button><button id="eN" data-i="cn"></button><button class="pri" id="eS" data-i="sv"></button></div></dialog>
 
 <dialog id="di"><h2 data-i="ideas"></h2><div id="il"></div><p class="hint" data-i="aiNote"></p><div id="aiout"></div>
 <div class="acts"><button id="iC" data-i="cn"></button><button class="pri" id="iA" data-i="aiIdeas"></button></div></dialog>
 
-<dialog id="dc"><h2 data-i="ask"></h2><div class="msgs" id="ms"></div>
+<dialog id="dc"><h2 data-i="ask"></h2><p class="hint" data-i="askNote"></p><div class="msgs" id="ms"></div>
 <input type="text" id="ci" data-p="askph"><div class="acts"><button id="cC" data-i="cn"></button><button class="pri" id="cS" data-i="send"></button></div></dialog>
 
 <dialog id="ds"><h2 data-i="set"></h2>
@@ -93,6 +94,10 @@ dialog textarea{min-height:130px}dialog h2{margin-bottom:6px}
 <p class="hint" data-i="expNote"></p>
 <label data-i="pwh"></label><div id="pwb"></div>
 <label data-i="wk"></label><input type="url" id="sW" placeholder="https://fuku.paniaguai.workers.dev"><p class="hint" data-i="wkh"></p>
+<label data-i="tok"></label><input type="password" id="sT" autocomplete="off">
+<div class="row" style="justify-content:flex-start"><button id="sPu" data-i="push"></button><button id="sPl" data-i="pull"></button></div>
+<label data-i="idle"></label><input type="text" id="sIdle" inputmode="numeric">
+<div class="row" style="justify-content:flex-start"><button id="sOld" data-i="old"></button></div><p class="hint" id="qt"></p>
 <div class="acts"><button id="sC" data-i="cn"></button><button class="pri" id="sS" data-i="sv"></button></div></dialog>
 
 <div id="lock" hidden><div><h2>Fuku</h2><p data-i="lockp"></p><input type="password" id="lp" data-p="pw"><p class="hint" id="le"></p><button class="pri" id="lb" data-i="unl"></button></div></div>
@@ -101,10 +106,10 @@ dialog textarea{min-height:130px}dialog h2{margin-bottom:6px}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const L={
-en:{storeErr:'Could not save in this browser.',noStore:'Saving is blocked in this browser, so items will be lost when you close the page. Try another browser, and export backups often.',sub:'Keep everything. Find it fast.',search:'Search everything…',cap:'Write a note, paste a link or drop a file. Add #tags.',add:'Save',attach:'Attach files',all:'Everything',pin:'Pinned',note:'Notes',link:'Links',file:'Files',due:'Due',cols:'Collections',tags:'Tags',ideas:'Ideas',ask:'Ask Fuku',set:'Settings',exp:'Export ZIP',imp:'Import ZIP',bk:'Backup',expNote:'The ZIP is not encrypted. It holds readable notes, a links list and your files.',title:'Title',url:'Link',text:'Text (use "- [ ]" for a checklist)',tg:'Tags, separated by commas',col:'Collection',rem:'Remind me on',pn:'Pin to the top',sv:'Save',cn:'Close',del:'Delete',dl:'Download file',empty:'Nothing here yet. Write your first note above.',unl:'Unlock',pw:'Password',lockp:'Enter your password to open your items.',bad:'Wrong password.',pwh:'Password (optional)',pwNew:'New password',pwSet:'Turn on password',pwOff:'Turn off password',pwWarn:'Your items will be encrypted on this device. If you forget the password, they cannot be recovered. Export a backup first.',lockNow:'Lock now',wk:'Cloudflare worker URL (optional)',wkh:'Adds link titles and an AI proxy. See worker.js.',aiIdeas:'More ideas with AI',aiNote:'Pressing the AI button sends only titles, tags and domains.',askph:'Ask about your notes…',send:'Send',saved:'Saved',confirm:'Delete this item?',exported:'Backup downloaded',aiErr:'AI is not available right now. Try again later.',badzip:'This file is not a Fuku backup.',
+en:{email:'Self-emails',arc:'Archive',folder:'Folder',mail:'Self-email',subj:'Subject',archive:'Archive',unarch:'Unarchive',push:'Push backup to worker',pull:'Restore from worker',tok:'Worker token (for backups)',idle:'Auto-lock after (minutes)',old:'Import data from the previous Fuku in this browser',askNote:'Asking sends the text of your notes to the AI worker.',pushed:'Backup pushed',pushErr:'Backup failed. Check the worker URL, token and KV.',storage:'Storage',storeErr:'Could not save in this browser.',noStore:'Saving is blocked in this browser, so items will be lost when you close the page. Try another browser, and export backups often.',sub:'Keep everything. Find it fast.',search:'Search everything…',cap:'Write a note, paste a link or drop a file. Add #tags.',add:'Save',attach:'Attach files',all:'Everything',pin:'Pinned',note:'Notes',link:'Links',file:'Files',due:'Due',cols:'Collections',tags:'Tags',ideas:'Ideas',ask:'Ask Fuku',set:'Settings',exp:'Export ZIP',imp:'Import ZIP',bk:'Backup',expNote:'The ZIP is not encrypted. It holds readable notes, a links list and your files.',title:'Title',url:'Link',text:'Text (use "- [ ]" for a checklist)',tg:'Tags, separated by commas',col:'Collection',rem:'Remind me on',pn:'Pin to the top',sv:'Save',cn:'Close',del:'Delete',dl:'Download file',empty:'Nothing here yet. Write your first note above.',unl:'Unlock',pw:'Password',lockp:'Enter your password to open your items.',bad:'Wrong password.',pwh:'Password (optional)',pwNew:'New password',pwSet:'Turn on password',pwOff:'Turn off password',pwWarn:'Your items will be encrypted on this device. If you forget the password, they cannot be recovered. Export a backup first.',lockNow:'Lock now',wk:'Cloudflare worker URL (optional)',wkh:'Adds link titles and an AI proxy. See worker.js.',aiIdeas:'More ideas with AI',aiNote:'Pressing the AI button sends only titles, tags and domains.',askph:'Ask about your notes…',send:'Send',saved:'Saved',confirm:'Delete this item?',exported:'Backup downloaded',aiErr:'AI is not available right now. Try again later.',badzip:'This file is not a Fuku backup.',
 imported:n=>`${n} new items imported`,dueN:n=>`${n} reminder(s) due`,pwOn:'Password is on',pwDone:'Password turned on',pwGone:'Password turned off',
 i_none:'Save a few items and Fuku will start suggesting ideas.',i_tag:(t,n)=>`You keep a lot about #${t} (${n} items). Give it its own collection?`,i_dom:(d,n)=>`${n} links come from ${d}. Make a reading list from them.`,i_stale:n=>`${n} notes have not been touched for over a month. Finish, review or delete them.`,i_chk:n=>`${n} unchecked tasks are waiting in your notes.`,i_untag:n=>`${n} items have no tag or collection. A few tags make them easy to find.`,i_due:n=>`${n} reminders are due now.`},
-es:{storeErr:'No se pudo guardar en este navegador.',noStore:'El guardado está bloqueado en este navegador, así que los elementos se perderán al cerrar la página. Prueba otro navegador y exporta copias a menudo.',sub:'Guarda todo. Encuéntralo rápido.',search:'Buscar en todo…',cap:'Escribe una nota, pega un enlace o suelta un archivo. Añade #etiquetas.',add:'Guardar',attach:'Adjuntar archivos',all:'Todo',pin:'Fijados',note:'Notas',link:'Enlaces',file:'Archivos',due:'Pendientes',cols:'Colecciones',tags:'Etiquetas',ideas:'Ideas',ask:'Pregunta a Fuku',set:'Ajustes',exp:'Exportar ZIP',imp:'Importar ZIP',bk:'Copia de seguridad',expNote:'El ZIP no está cifrado. Contiene notas legibles, una lista de enlaces y tus archivos.',title:'Título',url:'Enlace',text:'Texto (usa "- [ ]" para una lista de tareas)',tg:'Etiquetas, separadas por comas',col:'Colección',rem:'Recuérdamelo el',pn:'Fijar arriba',sv:'Guardar',cn:'Cerrar',del:'Eliminar',dl:'Descargar archivo',empty:'Aún no hay nada. Escribe tu primera nota arriba.',unl:'Desbloquear',pw:'Contraseña',lockp:'Escribe tu contraseña para abrir tus elementos.',bad:'Contraseña incorrecta.',pwh:'Contraseña (opcional)',pwNew:'Nueva contraseña',pwSet:'Activar contraseña',pwOff:'Desactivar contraseña',pwWarn:'Tus elementos se cifrarán en este dispositivo. Si olvidas la contraseña, no se pueden recuperar. Exporta una copia antes.',lockNow:'Bloquear ahora',wk:'URL del worker de Cloudflare (opcional)',wkh:'Añade títulos de enlaces y un proxy de IA. Mira worker.js.',aiIdeas:'Más ideas con IA',aiNote:'El botón de IA envía solo títulos, etiquetas y dominios.',askph:'Pregunta sobre tus notas…',send:'Enviar',saved:'Guardado',confirm:'¿Eliminar este elemento?',exported:'Copia descargada',aiErr:'La IA no está disponible ahora. Inténtalo más tarde.',badzip:'Este archivo no es una copia de Fuku.',
+es:{email:'Auto-emails',arc:'Archivo',folder:'Carpeta',mail:'Auto-email',subj:'Asunto',archive:'Archivar',unarch:'Desarchivar',push:'Subir copia al worker',pull:'Restaurar desde el worker',tok:'Token del worker (para copias)',idle:'Bloqueo automático tras (minutos)',old:'Importar datos del Fuku anterior en este navegador',askNote:'Al preguntar se envía el texto de tus notas al worker de IA.',pushed:'Copia subida',pushErr:'La copia falló. Revisa la URL, el token y el KV.',storage:'Almacenamiento',storeErr:'No se pudo guardar en este navegador.',noStore:'El guardado está bloqueado en este navegador, así que los elementos se perderán al cerrar la página. Prueba otro navegador y exporta copias a menudo.',sub:'Guarda todo. Encuéntralo rápido.',search:'Buscar en todo…',cap:'Escribe una nota, pega un enlace o suelta un archivo. Añade #etiquetas.',add:'Guardar',attach:'Adjuntar archivos',all:'Todo',pin:'Fijados',note:'Notas',link:'Enlaces',file:'Archivos',due:'Pendientes',cols:'Colecciones',tags:'Etiquetas',ideas:'Ideas',ask:'Pregunta a Fuku',set:'Ajustes',exp:'Exportar ZIP',imp:'Importar ZIP',bk:'Copia de seguridad',expNote:'El ZIP no está cifrado. Contiene notas legibles, una lista de enlaces y tus archivos.',title:'Título',url:'Enlace',text:'Texto (usa "- [ ]" para una lista de tareas)',tg:'Etiquetas, separadas por comas',col:'Colección',rem:'Recuérdamelo el',pn:'Fijar arriba',sv:'Guardar',cn:'Cerrar',del:'Eliminar',dl:'Descargar archivo',empty:'Aún no hay nada. Escribe tu primera nota arriba.',unl:'Desbloquear',pw:'Contraseña',lockp:'Escribe tu contraseña para abrir tus elementos.',bad:'Contraseña incorrecta.',pwh:'Contraseña (opcional)',pwNew:'Nueva contraseña',pwSet:'Activar contraseña',pwOff:'Desactivar contraseña',pwWarn:'Tus elementos se cifrarán en este dispositivo. Si olvidas la contraseña, no se pueden recuperar. Exporta una copia antes.',lockNow:'Bloquear ahora',wk:'URL del worker de Cloudflare (opcional)',wkh:'Añade títulos de enlaces y un proxy de IA. Mira worker.js.',aiIdeas:'Más ideas con IA',aiNote:'El botón de IA envía solo títulos, etiquetas y dominios.',askph:'Pregunta sobre tus notas…',send:'Enviar',saved:'Guardado',confirm:'¿Eliminar este elemento?',exported:'Copia descargada',aiErr:'La IA no está disponible ahora. Inténtalo más tarde.',badzip:'Este archivo no es una copia de Fuku.',
 imported:n=>`${n} elementos nuevos importados`,dueN:n=>`${n} recordatorio(s) pendientes`,pwOn:'La contraseña está activada',pwDone:'Contraseña activada',pwGone:'Contraseña desactivada',
 i_none:'Guarda unos cuantos elementos y Fuku empezará a sugerirte ideas.',i_tag:(t,n)=>`Guardas mucho sobre #${t} (${n} elementos). ¿Le damos su propia colección?`,i_dom:(d,n)=>`${n} enlaces vienen de ${d}. Crea una lista de lectura con ellos.`,i_stale:n=>`${n} notas llevan más de un mes sin tocarse. Termínalas, revísalas o elimínalas.`,i_chk:n=>`${n} tareas sin marcar esperan en tus notas.`,i_untag:n=>`${n} elementos no tienen etiqueta ni colección. Unas etiquetas los harán fáciles de encontrar.`,i_due:n=>`${n} recordatorios vencen ya.`}};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -130,7 +135,7 @@ const rec={put:async r=>{const d=await db;if(!d){mem.items.set(r.id,r);return}aw
 const cfgGet=async k=>{const d=await db;return d?run(d,'cfg','readonly',o=>o.get(k)):mem.cfg.get(k)};
 const cfgSet=async(k,v)=>{const d=await db;if(!d){mem.cfg.set(k,v);return}await run(d,'cfg','readwrite',o=>o.put(v,k))};
 const enc=new TextEncoder(),dec=new TextDecoder();
-async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function derive(pw,salt,it=250000){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function seal(buf){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}}
 const open=o=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.ct);
 async function put(it){const{bytes,...meta}=it;let m=meta,f=bytes||null;
@@ -142,36 +147,38 @@ const del=id=>rec.del(id);
 
 /* items */
 const base=type=>({id:uid(),type,title:'',text:'',url:'',tags:S.f.startsWith('t:')?[S.f.slice(2)]:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
+let MAIL=false;
 async function add(){const raw=$('#cap').value.trim();if(!raw)return;
+ if(MAIL){const it=base('email');it.title=$('#subj').value.trim()||'(no subject)';it.tags=[...new Set([...raw.matchAll(/(^|\s)#([\p{L}\d_-]+)/gu)].map(m=>m[2].toLowerCase()))];it.text=raw;items.push(it);$('#cap').value=$('#subj').value='';reveal(it);render();toast(t('saved'));try{await put(it)}catch(e){fail(e)}return}
  const re=/(^|\s)#([\p{L}\d_-]+)/gu,tags=[...raw.matchAll(re)].map(m=>m[2].toLowerCase()),text=raw.replace(re,' ').replace(/[ \t]+\n/g,'\n').trim();
  const lines=text.split('\n'),isUrl=/^https?:\/\/\S+$/.test(text),it=base(isUrl?'link':'note');it.tags=[...new Set([...it.tags,...tags])];
  if(isUrl){it.url=text;it.title=host(text)}else{it.title=lines[0].slice(0,80);it.text=lines.length>1?lines.slice(1).join('\n'):(lines[0].length>80?lines[0]:'')}
  items.push(it);$('#cap').value='';reveal(it);render();toast(t('saved'));try{await put(it)}catch(e){fail(e)}if(isUrl)prev(it)}
 async function prev(it){if(!S.worker)return;try{const r=await fetch(S.worker.replace(/\/$/,'')+'/preview?url='+encodeURIComponent(it.url)),j=await r.json();
  if(j.title){it.title=j.title.slice(0,120);if(j.description&&!it.text)it.text=j.description.slice(0,300);await put(it);render()}}catch{}}
-async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.bytes=await f.arrayBuffer();items.push(it);reveal(it);render();await put(it)}toast(t('saved'))}
+async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.path=f._p||f.webkitRelativePath||'';if(it.path.includes('/'))it.col=it.col||it.path.split('/')[0];else it.path='';it.bytes=await f.arrayBuffer();items.push(it);reveal(it);render();await put(it)}toast(t('saved'))}
 function reveal(it){if(vis().includes(it))return;S.q='';$('#q').value='';if(!vis().includes(it))S.f=it.type}
 const vis=()=>{const q=S.q.toLowerCase(),f=S.f;return items.filter(i=>{
- if(f==='pin'&&!i.pin)return 0;if(['note','link','file'].includes(f)&&i.type!==f)return 0;
+ if(f==='arc'){if(!i.arch)return 0}else if(i.arch)return 0;if(f==='pin'&&!i.pin)return 0;if(['note','link','file','email'].includes(f)&&i.type!==f)return 0;
  if(f==='due'&&!(i.remind&&i.remind<=today()))return 0;
  if(f.startsWith('c:')&&i.col!==f.slice(2))return 0;if(f.startsWith('t:')&&!i.tags.includes(f.slice(2)))return 0;
- return !q||[i.title,i.text,i.url,i.col,i.tags.join(' '),i.file?.name].join(' ').toLowerCase().includes(q)}).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.updated-a.updated)};
+ return !q||[i.title,i.text,i.url,i.col,i.tags.join(' '),i.file?.name,i.path].join(' ').toLowerCase().includes(q)}).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.updated-a.updated)};
 function fmt(i){return (i.text||'').split('\n').slice(0,40).map((l,n)=>{const m=l.match(/^- \[( |x)\] (.*)/i);
  if(m)return`<label class="ck"><input type="checkbox" data-id="${i.id}" data-n="${n}" ${m[1]!==' '?'checked':''}><span>${esc(m[2])}</span></label>`;
  return`<div>${esc(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')||'&nbsp;'}</div>`}).join('')}
 function render(){
  const cols=[...new Set(items.map(i=>i.col).filter(Boolean))].sort(),tg={};items.forEach(i=>i.tags.forEach(x=>tg[x]=(tg[x]||0)+1));
  const b=(f,l,n)=>`<button data-f="${esc(f)}" class="${S.f===f?'on':''}"><span>${l}</span><i>${n}</i></button>`,c=ty=>items.filter(i=>i.type===ty).length;
- $('#nav').innerHTML=b('all',t('all'),items.length)+b('pin','📌 '+t('pin'),items.filter(i=>i.pin).length)+b('note','📝 '+t('note'),c('note'))+b('link','🔗 '+t('link'),c('link'))+b('file','📎 '+t('file'),c('file'))+b('due','⏰ '+t('due'),items.filter(i=>i.remind&&i.remind<=today()).length)
+ $('#nav').innerHTML=b('all',t('all'),items.filter(i=>!i.arch).length)+b('pin','📌 '+t('pin'),items.filter(i=>i.pin).length)+b('note','📝 '+t('note'),c('note'))+b('link','🔗 '+t('link'),c('link'))+b('file','📎 '+t('file'),c('file'))+b('email','✉️ '+t('email'),c('email'))+b('due','⏰ '+t('due'),items.filter(i=>i.remind&&i.remind<=today()).length)+b('arc','🗄 '+t('arc'),items.filter(i=>i.arch).length)
  +(cols.length?`<h4>${t('cols')}</h4>`+cols.map(x=>b('c:'+x,'📁 '+esc(x),items.filter(i=>i.col===x).length)).join(''):'')
  +(Object.keys(tg).length?`<h4>${t('tags')}</h4>`+Object.entries(tg).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([x,n])=>b('t:'+x,'#'+esc(x),n)).join(''):'');
  $('#cl').innerHTML=cols.map(x=>`<option value="${esc(x)}">`).join('');
- const v=vis();$('#grid').innerHTML=v.length?v.map(i=>`<article class="card ${i.type} ${i.pin?'pin':''}" data-id="${i.id}"><div class="k">${{note:'📝',link:'🔗',file:'📎'}[i.type]} ${esc(i.col||'')}</div><h3>${esc(i.title||i.url||'—')}</h3>${i.url?`<a class="u" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(host(i.url))}</a>`:''}${i.file?`<span class="u">${esc(i.file.name)} · ${Math.max(1,Math.round(i.file.size/1024))} KB</span>`:''}<div class="tx">${fmt(i)}</div><div class="tg">${i.tags.map(x=>`<span>#${esc(x)}</span>`).join('')}${i.remind?`<span class="${i.remind<=today()?'due':''}">⏰ ${esc(i.remind)}</span>`:''}</div></article>`).join(''):`<p class="empty">${t('empty')}</p>`}
+ const v=vis();$('#grid').innerHTML=v.length?v.map(i=>`<article class="card ${i.type} ${i.pin?'pin':''}" data-id="${i.id}"><div class="k">${{note:'📝',link:'🔗',file:'📎',email:'✉️'}[i.type]} ${esc(i.col||'')}</div><h3>${esc(i.title||i.url||'—')}</h3>${i.url?`<a class="u" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(host(i.url))}</a>`:''}${i.file?`<span class="u">${esc(i.path||i.file.name)} · ${Math.max(1,Math.round(i.file.size/1024))} KB</span>`:''}<div class="tx">${fmt(i)}</div><div class="tg">${i.tags.map(x=>`<span>#${esc(x)}</span>`).join('')}${i.remind?`<span class="${i.remind<=today()?'due':''}">⏰ ${esc(i.remind)}</span>`:''}</div></article>`).join(''):`<p class="empty">${t('empty')}</p>`}
 
 /* editor */
-function edit(id){cur=items.find(i=>i.id===id);if(!cur)return;$('#edh').textContent={note:'📝',link:'🔗',file:'📎'}[cur.type]+' '+t(cur.type);
+function edit(id){cur=items.find(i=>i.id===id);if(!cur)return;$('#edh').textContent={note:'📝',link:'🔗',file:'📎',email:'✉️'}[cur.type]+' '+t(cur.type);
  $('#eT').value=cur.title;$('#eU').value=cur.url;$('#eX').value=cur.text;$('#eG').value=cur.tags.join(', ');$('#eC').value=cur.col;$('#eR').value=cur.remind;$('#eP').checked=cur.pin;
- $('#eUw').hidden=cur.type==='file';$('#eF').hidden=!cur.bytes;$('#ed').showModal()}
+ $('#eUw').hidden=cur.type==='file';$('#eF').hidden=!cur.bytes;$('#eA').textContent=t(cur.arch?'unarch':'archive');showPv();$('#ed').showModal()}
 async function saveEd(){Object.assign(cur,{title:$('#eT').value.trim(),url:$('#eU').value.trim(),text:$('#eX').value,tags:[...new Set($('#eG').value.split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))],col:$('#eC').value.trim(),remind:$('#eR').value,pin:$('#eP').checked,updated:Date.now()});
  await put(cur);$('#ed').close();render()}
 
@@ -193,26 +200,51 @@ async function ask(){const q=$('#ci').value.trim();if(!q)return;$('#ci').value='
 const msgs=()=>{$('#ms').innerHTML=hist.map(m=>`<div class="m ${m.role==='user'?'me':''}">${esc(m.content)}</div>`).join('');$('#ms').scrollTop=1e9};
 
 /* backup */
+/* ---------- ZIP (store-only writer, reader with deflate-raw) ---------- */
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return~c>>>0};
+async function zipW(files){const E=new TextEncoder(),parts=[],cd=[];let off=0;for(const[name,data]of files){const n=E.encode(name),u=new Uint8Array(await new Response(data).arrayBuffer()),c=crc(u);
+ const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x800,true);lh.setUint32(14,c,true);lh.setUint32(18,u.length,true);lh.setUint32(22,u.length,true);lh.setUint16(26,n.length,true);
+ parts.push(lh.buffer,n,u);const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x800,true);ch.setUint32(16,c,true);ch.setUint32(20,u.length,true);ch.setUint32(24,u.length,true);ch.setUint16(28,n.length,true);ch.setUint32(42,off,true);cd.push(ch.buffer,n);off+=30+n.length+u.length}
+ const cs=cd.reduce((s,x)=>s+(x.byteLength||x.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+async function zipR(buf){const v=new DataView(buf),u=new Uint8Array(buf),D=new TextDecoder(),out={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('Not a zip');let n=v.getUint16(e+10,true),p=v.getUint32(e+16,true);
+ while(n--){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=D.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+ const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let d=u.subarray(ds,ds+cs);if(m===8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(m)throw Error('Unsupported zip method');out[name]=d}return out}
+const walk=e=>new Promise(async res=>{if(e.isFile)return e.file(f=>res([[f,e.fullPath.slice(1)]]),()=>res([]));const rd=e.createReader(),out=[];const go=()=>rd.readEntries(async a=>{if(!a.length)return res(out);for(const x of a)out.push(...await walk(x));go()});go()});
+
 const slug=s=>(s||'note').toLowerCase().replace(/[^\p{L}\d]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'note';
-async function exportZip(){const z=new JSZip(),idx=[];let md='';
- for(const i of items){const{bytes,...m}=i;idx.push(m);if(bytes)z.file('files/'+i.id+'-'+i.file.name,bytes);
-  if(i.type==='note')z.file('notes/'+slug(i.title)+'-'+i.id.slice(0,4)+'.md',`# ${i.title}\n\n${i.text||''}\n`);
+async function buildZip(){const idx=[],fl=[];let md='';
+ for(const i of items){const{bytes,...m}=i;idx.push(m);if(bytes)fl.push(['files/'+i.id+'-'+i.file.name.replace(/[\\/]/g,'_'),new Blob([bytes])]);
+  if(i.type==='note'||i.type==='email')fl.push(['notes/'+slug(i.title)+'-'+i.id.slice(0,4)+'.md',new Blob([`# ${i.title}\n\n${i.text||''}\n`])]);
   if(i.type==='link')md+=`- [${i.title||i.url}](${i.url}) ${i.tags.map(x=>'#'+x).join(' ')}\n`}
- z.file('links.md',md);z.file('fuku.json',JSON.stringify({app:'fuku',v:1,items:idx},null,1));
- const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));a.download='fuku-backup-'+today()+'.zip';a.click();toast(t('exported'))}
-async function importZip(f){try{const z=await JSZip.loadAsync(f),j=JSON.parse(await z.file('fuku.json').async('string'));if(j.app!=='fuku')throw 0;let n=0;
- for(const m of j.items){if(items.some(i=>i.id===m.id))continue;const it={...m},p=Object.keys(z.files).find(k=>k.startsWith('files/'+m.id+'-'));if(p)it.bytes=await z.file(p).async('arraybuffer');items.push(it);await put(it);n++}
+ fl.push(['links.md',new Blob([md])],['fuku.json',new Blob([JSON.stringify({app:'fuku',v:2,items:idx},null,1)])]);return zipW(fl)}
+async function exportZip(){const a=document.createElement('a');a.href=URL.createObjectURL(await buildZip());a.download='fuku-backup-'+today()+'.zip';a.click();toast(t('exported'))}
+const ab=u=>u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength);
+async function importZip(f){try{const z=await zipR(await f.arrayBuffer()),dj=z['fuku.json']||z['manifest.json'];if(!dj)throw 0;const j=JSON.parse(dec.decode(dj));if(j.app!=='fuku'||j.locked)throw 0;let n=0;
+ for(const m of j.items){if(m.type==='folder'||items.some(i=>i.id===m.id))continue;const it={...m};
+  if(j.schema){it.text=m.body||'';it.pin=!!m.pinned;it.arch=!!m.archived;it.url=m.url||'';it.tags=m.tags||[];it.remind='';it.col=m.path&&m.path.includes('/')?m.path.split('/')[0]:'';if(m.type==='file')it.file={name:m.title,type:m.mime||'',size:m.size||0}}
+  const p=j.schema?m.filePath:Object.keys(z).find(k=>k.startsWith('files/'+m.id+'-'));if(p&&z[p])it.bytes=ab(z[p]);
+  items.push(it);await put(it);n++}
  render();toast(t('imported',n))}catch{toast(t('badzip'))}}
+const bk=()=>S.worker.replace(/\/$/,'')+'/backup',auth=()=>({authorization:'Bearer '+(S.token||'')});
+async function push(){try{const r=await fetch(bk(),{method:'PUT',headers:auth(),body:await buildZip()});if(!r.ok)throw 0;toast(t('pushed'))}catch{toast(t('pushErr'))}}
+async function pull(){try{const r=await fetch(bk(),{headers:auth()});if(!r.ok)throw 0;await importZip(new File([await r.blob()],'r.zip'))}catch{toast(t('pushErr'))}}
+async function oldImport(){let n=0;try{const dbs=indexedDB.databases?await indexedDB.databases():null;if(dbs&&!dbs.some(x=>x.name==='fuku'))throw 0;
+ const d=await new Promise((res,rej)=>{const r=indexedDB.open('fuku');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!d.objectStoreNames.contains('items'))throw 0;
+ const all=await new Promise(res=>{const q=d.transaction('items').objectStore('items').getAll();q.onsuccess=()=>res(q.result)});let root=null;try{root=await navigator.storage.getDirectory()}catch{}
+ for(const o of all){if(o.enc||o.type==='folder'||items.some(i=>i.id===o.id))continue;const it={...o,text:o.body||'',pin:!!o.pinned,arch:!!o.archived,url:o.url||'',tags:o.tags||[],remind:'',col:o.path&&o.path.includes('/')?o.path.split('/')[0]:''};
+  if(o.type==='file'){it.file={name:o.title,type:o.mime||'',size:o.size||0};let b=null;try{b=o.store==='opfs'?await(await root.getFileHandle(o.id)).getFile():await new Promise(res=>{const q=d.transaction('blobs').objectStore('blobs').get(o.id);q.onsuccess=()=>res(q.result)})}catch{}if(!b)continue;it.bytes=await b.arrayBuffer()}
+  items.push(it);await put(it);n++}d.close()}catch{}render();toast(t('imported',n))}
 
 /* password + lock */
 function setBox(){$('#pwb').innerHTML=lockCfg?`<p class="hint">${t('pwOn')}</p><div class="row" style="justify-content:flex-start"><button id="pOff">${t('pwOff')}</button><button id="pLock">${t('lockNow')}</button></div>`
  :`<input type="password" id="pNew" placeholder="${t('pwNew')}"><p class="hint">${t('pwWarn')}</p><button id="pSet">${t('pwSet')}</button>`;
- $('#pSet')&&($('#pSet').onclick=async()=>{const p=$('#pNew').value;if(p.length<4)return;const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);lockCfg={salt,chk:await seal(enc.encode('fuku'))};await cfgSet('lock',lockCfg);for(const i of items)await put(i);arm();setBox();toast(t('pwDone'))});
+ $('#pSet')&&($('#pSet').onclick=async()=>{const p=$('#pNew').value;if(p.length<4)return;const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt,310000);lockCfg={salt,it:310000,chk:await seal(enc.encode('fuku'))};await cfgSet('lock',lockCfg);for(const i of items)await put(i);arm();setBox();toast(t('pwDone'))});
  $('#pOff')&&($('#pOff').onclick=async()=>{key=null;lockCfg=null;await cfgSet('lock',null);for(const i of items)await put(i);clearTimeout(timer);setBox();toast(t('pwGone'))});
  $('#pLock')&&($('#pLock').onclick=()=>{$('#ds').close();doLock()})}
 function doLock(){key=null;items=[];render();$('#lock').hidden=false;$('#lp').value='';$('#lp').focus()}
-async function unlock(){try{key=await derive($('#lp').value,lockCfg.salt);await open(lockCfg.chk);await load();$('#lock').hidden=true;$('#le').textContent='';render();arm()}catch{key=null;$('#le').textContent=t('bad')}}
-function arm(){clearTimeout(timer);if(key)timer=setTimeout(doLock,3e5)}
+async function unlock(){try{key=await derive($('#lp').value,lockCfg.salt,lockCfg.it||250000);await open(lockCfg.chk);await load();$('#lock').hidden=true;$('#le').textContent='';render();arm()}catch{key=null;$('#le').textContent=t('bad')}}
+function arm(){clearTimeout(timer);if(key)timer=setTimeout(doLock,(+ls.get('fuku-idle')||5)*6e4)}
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,arm));
 
 /* ui */
@@ -220,7 +252,7 @@ function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e
 $('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('fuku-lang',lang);applyLang()};
 $('#add').onclick=add;$('#cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()};
 $('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',async e=>{e.preventDefault();const en=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);if(en.length){const fl=[];for(const x of en)for(const[f,p]of await walk(x)){f._p=p;fl.push(f)}addFiles(fl)}else if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 $('#q').oninput=e=>{S.q=e.target.value;render()};
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){S.f=b.dataset.f;render()}};
 $('#grid').onclick=async e=>{const c=e.target.closest('.card');if(!c)return;
@@ -232,12 +264,23 @@ $('#eF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjec
 $('#bIdeas').onclick=()=>{$('#il').innerHTML=ideaList().map(x=>`<div class="idea">${esc(x)}</div>`).join('');$('#aiout').textContent='';$('#di').showModal()};
 $('#iC').onclick=()=>$('#di').close();$('#iA').onclick=aiIdeas;
 $('#bAsk').onclick=()=>{msgs();$('#dc').showModal()};$('#cC').onclick=()=>$('#dc').close();$('#cS').onclick=ask;$('#ci').onkeydown=e=>{if(e.key==='Enter')ask()};
-$('#bSet').onclick=()=>{$('#sW').value=S.worker;setBox();$('#ds').showModal()};$('#sC').onclick=()=>$('#ds').close();
-$('#sS').onclick=async()=>{S.worker=$('#sW').value.trim();await cfgSet('worker',S.worker);$('#ds').close();toast(t('saved'))};
+$('#bSet').onclick=()=>{$('#sW').value=S.worker;$('#sT').value=S.token||'';$('#sIdle').value=ls.get('fuku-idle')||5;quota();setBox();$('#ds').showModal()};$('#sC').onclick=()=>$('#ds').close();
+$('#sS').onclick=async()=>{S.worker=$('#sW').value.trim();S.token=$('#sT').value;ls.set('fuku-idle',+$('#sIdle').value||5);await cfgSet('worker',S.worker);await cfgSet('token',S.token);$('#ds').close();toast(t('saved'))};
 $('#sE').onclick=exportZip;$('#sI').onchange=e=>{if(e.target.files[0])importZip(e.target.files[0]);e.target.value=''};
 $('#lb').onclick=unlock;$('#lp').onkeydown=e=>{if(e.key==='Enter')unlock()};
 
-(async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;lockCfg=(await cfgGet('lock'))||null;applyLang();if(!(await db))toast(t('noStore'),8000);
+async function quota(){try{const e=await navigator.storage.estimate();$('#qt').textContent=t('storage')+': '+(e.usage/1048576).toFixed(1)+' MB / '+(e.quota/1048576).toFixed(0)+' MB';navigator.storage.persist&&navigator.storage.persist()}catch{}}
+let pvUrl;function showPv(){const box=$('#pv');box.innerHTML='';if(!cur.bytes||!cur.file)return;const m=cur.file.type||'';pvUrl=URL.createObjectURL(new Blob([cur.bytes],{type:m}));
+ if(m.startsWith('image/'))box.innerHTML=`<img src="${pvUrl}">`;else if(m.startsWith('video/'))box.innerHTML=`<video controls src="${pvUrl}"></video>`;else if(m.startsWith('audio/'))box.innerHTML=`<audio controls src="${pvUrl}"></audio>`;else if(m==='application/pdf')box.innerHTML=`<iframe src="${pvUrl}"></iframe>`;
+ else if(m.startsWith('text/')||/\.(md|json|txt|csv)$/i.test(cur.file.name)){const pre=document.createElement('pre');pre.textContent=dec.decode(cur.bytes).slice(0,20000);box.append(pre)}}
+$('#ed').addEventListener('close',()=>{if(pvUrl)URL.revokeObjectURL(pvUrl);$('#pv').innerHTML=''});
+$('#eA').onclick=async()=>{cur.arch=!cur.arch;cur.updated=Date.now();await put(cur);$('#ed').close();render()};
+$('#fd').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#bMail').onclick=()=>{MAIL=!MAIL;$('#subj').hidden=!MAIL;$('#bMail').classList.toggle('on',MAIL)};
+$('#sPu').onclick=push;$('#sPl').onclick=pull;$('#sOld').onclick=oldImport;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&key)doLock()});
+addEventListener('keydown',e=>{const g=e.target.tagName;if(['INPUT','TEXTAREA'].includes(g)||e.metaKey||e.ctrlKey||$('dialog[open]'))return;if(e.key==='/'){e.preventDefault();$('#q').focus()}if(e.key==='n'){e.preventDefault();$('#cap').focus()}});
+(async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;S.token=(await cfgGet('token'))||'';lockCfg=(await cfgGet('lock'))||null;applyLang();if(!(await db))toast(t('noStore'),8000);
  if(lockCfg){$('#lock').hidden=false}else{await load();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script></body></html>
