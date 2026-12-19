@@ -101,43 +101,52 @@ dialog textarea{min-height:130px}dialog h2{margin-bottom:6px}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const L={
-en:{sub:'Keep everything. Find it fast.',search:'Search everything…',cap:'Write a note, paste a link or drop a file. Add #tags.',add:'Save',attach:'Attach files',all:'Everything',pin:'Pinned',note:'Notes',link:'Links',file:'Files',due:'Due',cols:'Collections',tags:'Tags',ideas:'Ideas',ask:'Ask Fuku',set:'Settings',exp:'Export ZIP',imp:'Import ZIP',bk:'Backup',expNote:'The ZIP is not encrypted. It holds readable notes, a links list and your files.',title:'Title',url:'Link',text:'Text (use "- [ ]" for a checklist)',tg:'Tags, separated by commas',col:'Collection',rem:'Remind me on',pn:'Pin to the top',sv:'Save',cn:'Close',del:'Delete',dl:'Download file',empty:'Nothing here yet. Write your first note above.',unl:'Unlock',pw:'Password',lockp:'Enter your password to open your items.',bad:'Wrong password.',pwh:'Password (optional)',pwNew:'New password',pwSet:'Turn on password',pwOff:'Turn off password',pwWarn:'Your items will be encrypted on this device. If you forget the password, they cannot be recovered. Export a backup first.',lockNow:'Lock now',wk:'Cloudflare worker URL (optional)',wkh:'Adds link titles and an AI proxy. See worker.js.',aiIdeas:'More ideas with AI',aiNote:'Pressing the AI button sends only titles, tags and domains.',askph:'Ask about your notes…',send:'Send',saved:'Saved',confirm:'Delete this item?',exported:'Backup downloaded',aiErr:'AI is not available right now. Try again later.',badzip:'This file is not a Fuku backup.',
+en:{storeErr:'Could not save in this browser.',noStore:'Saving is blocked in this browser, so items will be lost when you close the page. Try another browser, and export backups often.',sub:'Keep everything. Find it fast.',search:'Search everything…',cap:'Write a note, paste a link or drop a file. Add #tags.',add:'Save',attach:'Attach files',all:'Everything',pin:'Pinned',note:'Notes',link:'Links',file:'Files',due:'Due',cols:'Collections',tags:'Tags',ideas:'Ideas',ask:'Ask Fuku',set:'Settings',exp:'Export ZIP',imp:'Import ZIP',bk:'Backup',expNote:'The ZIP is not encrypted. It holds readable notes, a links list and your files.',title:'Title',url:'Link',text:'Text (use "- [ ]" for a checklist)',tg:'Tags, separated by commas',col:'Collection',rem:'Remind me on',pn:'Pin to the top',sv:'Save',cn:'Close',del:'Delete',dl:'Download file',empty:'Nothing here yet. Write your first note above.',unl:'Unlock',pw:'Password',lockp:'Enter your password to open your items.',bad:'Wrong password.',pwh:'Password (optional)',pwNew:'New password',pwSet:'Turn on password',pwOff:'Turn off password',pwWarn:'Your items will be encrypted on this device. If you forget the password, they cannot be recovered. Export a backup first.',lockNow:'Lock now',wk:'Cloudflare worker URL (optional)',wkh:'Adds link titles and an AI proxy. See worker.js.',aiIdeas:'More ideas with AI',aiNote:'Pressing the AI button sends only titles, tags and domains.',askph:'Ask about your notes…',send:'Send',saved:'Saved',confirm:'Delete this item?',exported:'Backup downloaded',aiErr:'AI is not available right now. Try again later.',badzip:'This file is not a Fuku backup.',
 imported:n=>`${n} new items imported`,dueN:n=>`${n} reminder(s) due`,pwOn:'Password is on',pwDone:'Password turned on',pwGone:'Password turned off',
 i_none:'Save a few items and Fuku will start suggesting ideas.',i_tag:(t,n)=>`You keep a lot about #${t} (${n} items). Give it its own collection?`,i_dom:(d,n)=>`${n} links come from ${d}. Make a reading list from them.`,i_stale:n=>`${n} notes have not been touched for over a month. Finish, review or delete them.`,i_chk:n=>`${n} unchecked tasks are waiting in your notes.`,i_untag:n=>`${n} items have no tag or collection. A few tags make them easy to find.`,i_due:n=>`${n} reminders are due now.`},
-es:{sub:'Guarda todo. Encuéntralo rápido.',search:'Buscar en todo…',cap:'Escribe una nota, pega un enlace o suelta un archivo. Añade #etiquetas.',add:'Guardar',attach:'Adjuntar archivos',all:'Todo',pin:'Fijados',note:'Notas',link:'Enlaces',file:'Archivos',due:'Pendientes',cols:'Colecciones',tags:'Etiquetas',ideas:'Ideas',ask:'Pregunta a Fuku',set:'Ajustes',exp:'Exportar ZIP',imp:'Importar ZIP',bk:'Copia de seguridad',expNote:'El ZIP no está cifrado. Contiene notas legibles, una lista de enlaces y tus archivos.',title:'Título',url:'Enlace',text:'Texto (usa "- [ ]" para una lista de tareas)',tg:'Etiquetas, separadas por comas',col:'Colección',rem:'Recuérdamelo el',pn:'Fijar arriba',sv:'Guardar',cn:'Cerrar',del:'Eliminar',dl:'Descargar archivo',empty:'Aún no hay nada. Escribe tu primera nota arriba.',unl:'Desbloquear',pw:'Contraseña',lockp:'Escribe tu contraseña para abrir tus elementos.',bad:'Contraseña incorrecta.',pwh:'Contraseña (opcional)',pwNew:'Nueva contraseña',pwSet:'Activar contraseña',pwOff:'Desactivar contraseña',pwWarn:'Tus elementos se cifrarán en este dispositivo. Si olvidas la contraseña, no se pueden recuperar. Exporta una copia antes.',lockNow:'Bloquear ahora',wk:'URL del worker de Cloudflare (opcional)',wkh:'Añade títulos de enlaces y un proxy de IA. Mira worker.js.',aiIdeas:'Más ideas con IA',aiNote:'El botón de IA envía solo títulos, etiquetas y dominios.',askph:'Pregunta sobre tus notas…',send:'Enviar',saved:'Guardado',confirm:'¿Eliminar este elemento?',exported:'Copia descargada',aiErr:'La IA no está disponible ahora. Inténtalo más tarde.',badzip:'Este archivo no es una copia de Fuku.',
+es:{storeErr:'No se pudo guardar en este navegador.',noStore:'El guardado está bloqueado en este navegador, así que los elementos se perderán al cerrar la página. Prueba otro navegador y exporta copias a menudo.',sub:'Guarda todo. Encuéntralo rápido.',search:'Buscar en todo…',cap:'Escribe una nota, pega un enlace o suelta un archivo. Añade #etiquetas.',add:'Guardar',attach:'Adjuntar archivos',all:'Todo',pin:'Fijados',note:'Notas',link:'Enlaces',file:'Archivos',due:'Pendientes',cols:'Colecciones',tags:'Etiquetas',ideas:'Ideas',ask:'Pregunta a Fuku',set:'Ajustes',exp:'Exportar ZIP',imp:'Importar ZIP',bk:'Copia de seguridad',expNote:'El ZIP no está cifrado. Contiene notas legibles, una lista de enlaces y tus archivos.',title:'Título',url:'Enlace',text:'Texto (usa "- [ ]" para una lista de tareas)',tg:'Etiquetas, separadas por comas',col:'Colección',rem:'Recuérdamelo el',pn:'Fijar arriba',sv:'Guardar',cn:'Cerrar',del:'Eliminar',dl:'Descargar archivo',empty:'Aún no hay nada. Escribe tu primera nota arriba.',unl:'Desbloquear',pw:'Contraseña',lockp:'Escribe tu contraseña para abrir tus elementos.',bad:'Contraseña incorrecta.',pwh:'Contraseña (opcional)',pwNew:'Nueva contraseña',pwSet:'Activar contraseña',pwOff:'Desactivar contraseña',pwWarn:'Tus elementos se cifrarán en este dispositivo. Si olvidas la contraseña, no se pueden recuperar. Exporta una copia antes.',lockNow:'Bloquear ahora',wk:'URL del worker de Cloudflare (opcional)',wkh:'Añade títulos de enlaces y un proxy de IA. Mira worker.js.',aiIdeas:'Más ideas con IA',aiNote:'El botón de IA envía solo títulos, etiquetas y dominios.',askph:'Pregunta sobre tus notas…',send:'Enviar',saved:'Guardado',confirm:'¿Eliminar este elemento?',exported:'Copia descargada',aiErr:'La IA no está disponible ahora. Inténtalo más tarde.',badzip:'Este archivo no es una copia de Fuku.',
 imported:n=>`${n} elementos nuevos importados`,dueN:n=>`${n} recordatorio(s) pendientes`,pwOn:'La contraseña está activada',pwDone:'Contraseña activada',pwGone:'Contraseña desactivada',
 i_none:'Guarda unos cuantos elementos y Fuku empezará a sugerirte ideas.',i_tag:(t,n)=>`Guardas mucho sobre #${t} (${n} elementos). ¿Le damos su propia colección?`,i_dom:(d,n)=>`${n} enlaces vienen de ${d}. Crea una lista de lectura con ellos.`,i_stale:n=>`${n} notas llevan más de un mes sin tocarse. Termínalas, revísalas o elimínalas.`,i_chk:n=>`${n} tareas sin marcar esperan en tus notas.`,i_untag:n=>`${n} elementos no tienen etiqueta ni colección. Unas etiquetas los harán fáciles de encontrar.`,i_due:n=>`${n} recordatorios vencen ya.`}};
-let lang=localStorage.getItem('fuku-lang')||(navigator.language.startsWith('es')?'es':'en');
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let lang=ls.get('fuku-lang')||(navigator.language.startsWith('es')?'es':'en');
 const t=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return u}};
 const DEFAULT_WORKER='https://fuku.paniaguai.workers.dev';
 let items=[],key=null,lockCfg=null,S={f:'all',q:'',worker:''},cur=null,timer,hist=[];
-function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
+function toast(m,ms=2600){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const fail=e=>toast(t('storeErr')+' '+((e&&e.message)||''),6000);
+addEventListener('unhandledrejection',e=>fail(e.reason));addEventListener('error',e=>fail(e.error||e.message));
 
 /* storage */
-const db=new Promise((res,rej)=>{const r=indexedDB.open('fuku',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'});r.result.createObjectStore('cfg')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const tx=async(s,m,f)=>{const d=await db;return new Promise((res,rej)=>{const T=d.transaction(s,m),q=f(T.objectStore(s));T.oncomplete=()=>res(q&&q.result);T.onerror=()=>rej(T.error)})};
-const cfgGet=k=>tx('cfg','readonly',o=>o.get(k)),cfgSet=(k,v)=>tx('cfg','readwrite',o=>o.put(v,k));
+const mem={items:new Map(),cfg:new Map()};
+const db=new Promise(res=>{try{const r=indexedDB.open('fuku-notes',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'});r.result.createObjectStore('cfg')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch{res(null)}});
+const run=(d,s,m,f)=>new Promise((res,rej)=>{const T=d.transaction(s,m),q=f(T.objectStore(s));T.oncomplete=()=>res(q&&q.result);T.onerror=T.onabort=()=>rej(T.error)});
+const rec={put:async r=>{const d=await db;if(!d){mem.items.set(r.id,r);return}await run(d,'items','readwrite',o=>o.put(r))},
+ getAll:async()=>{const d=await db;return d?run(d,'items','readonly',o=>o.getAll()):[...mem.items.values()]},
+ del:async id=>{const d=await db;if(!d){mem.items.delete(id);return}await run(d,'items','readwrite',o=>o.delete(id))}};
+const cfgGet=async k=>{const d=await db;return d?run(d,'cfg','readonly',o=>o.get(k)):mem.cfg.get(k)};
+const cfgSet=async(k,v)=>{const d=await db;if(!d){mem.cfg.set(k,v);return}await run(d,'cfg','readwrite',o=>o.put(v,k))};
 const enc=new TextEncoder(),dec=new TextDecoder();
 async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function seal(buf){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}}
 const open=o=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.ct);
 async function put(it){const{bytes,...meta}=it;let m=meta,f=bytes||null;
  if(key){m=await seal(enc.encode(JSON.stringify(meta)));if(f)f=await seal(f)}
- await tx('items','readwrite',o=>o.put({id:it.id,e:!!key,m,f}))}
-async function load(){const all=await tx('items','readonly',o=>o.getAll());items=[];
+ await rec.put({id:it.id,e:!!key,m,f})}
+async function load(){const all=await rec.getAll();items=[];
  for(const r of all){let m=r.m,f=r.f;if(r.e){m=JSON.parse(dec.decode(await open(r.m)));if(f)f=await open(f)}items.push({...m,bytes:f||undefined})}}
-const del=id=>tx('items','readwrite',o=>o.delete(id));
+const del=id=>rec.del(id);
 
 /* items */
-const base=type=>({id:crypto.randomUUID(),type,title:'',text:'',url:'',tags:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
+const base=type=>({id:uid(),type,title:'',text:'',url:'',tags:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
 async function add(){const raw=$('#cap').value.trim();if(!raw)return;
  const re=/(^|\s)#([\p{L}\d_-]+)/gu,tags=[...raw.matchAll(re)].map(m=>m[2].toLowerCase()),text=raw.replace(re,' ').replace(/[ \t]+\n/g,'\n').trim();
  const lines=text.split('\n'),isUrl=/^https?:\/\/\S+$/.test(text),it=base(isUrl?'link':'note');it.tags=[...new Set(tags)];
  if(isUrl){it.url=text;it.title=host(text)}else{it.title=lines[0].slice(0,80);it.text=lines.length>1?lines.slice(1).join('\n'):(lines[0].length>80?lines[0]:'')}
- items.push(it);await put(it);$('#cap').value='';render();if(isUrl)prev(it)}
+ items.push(it);$('#cap').value='';render();try{await put(it)}catch(e){fail(e)}if(isUrl)prev(it)}
 async function prev(it){if(!S.worker)return;try{const r=await fetch(S.worker.replace(/\/$/,'')+'/preview?url='+encodeURIComponent(it.url)),j=await r.json();
  if(j.title){it.title=j.title.slice(0,120);if(j.description&&!it.text)it.text=j.description.slice(0,300);await put(it);render()}}catch{}}
 async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.bytes=await f.arrayBuffer();items.push(it);await put(it)}render();toast(t('saved'))}
@@ -207,7 +216,7 @@ function arm(){clearTimeout(timer);if(key)timer=setTimeout(doLock,3e5)}
 
 /* ui */
 function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));$('#bLang').textContent=lang==='en'?'ES':'EN';render()}
-$('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';localStorage.setItem('fuku-lang',lang);applyLang()};
+$('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('fuku-lang',lang);applyLang()};
 $('#add').onclick=add;$('#cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()};
 $('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
@@ -227,7 +236,7 @@ $('#sS').onclick=async()=>{S.worker=$('#sW').value.trim();await cfgSet('worker',
 $('#sE').onclick=exportZip;$('#sI').onchange=e=>{if(e.target.files[0])importZip(e.target.files[0]);e.target.value=''};
 $('#lb').onclick=unlock;$('#lp').onkeydown=e=>{if(e.key==='Enter')unlock()};
 
-(async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;lockCfg=(await cfgGet('lock'))||null;applyLang();
+(async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;lockCfg=(await cfgGet('lock'))||null;applyLang();if(!(await db))toast(t('noStore'),8000);
  if(lockCfg){$('#lock').hidden=false}else{await load();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script></body></html>
