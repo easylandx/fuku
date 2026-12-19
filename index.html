@@ -32,7 +32,7 @@ input:focus,textarea:focus,button:focus-visible,.btn:focus-within{outline:3px so
 .lay{display:grid;grid-template-columns:210px 1fr;gap:26px;align-items:start}
 nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
 nav button{display:flex;justify-content:space-between;text-align:left;border-radius:12px;border-color:transparent;background:transparent}
-nav button.on{background:var(--wh);border-color:var(--gold)}nav i{font-style:normal;color:var(--mute);font-weight:400}
+nav @keyframes x{}.cap.drag{border-color:var(--teal);outline:3px dashed var(--teal);outline-offset:3px;background:#16a3941a}button.on{background:var(--wh);border-color:var(--gold)}nav i{font-style:normal;color:var(--mute);font-weight:400}
 nav h4{font-size:15px;margin:14px 6px 4px;color:var(--mute)}
 #grid{columns:260px;column-gap:16px}
 .card{break-inside:avoid;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--gold);border-radius:var(--r);padding:14px 16px;margin:0 0 16px;cursor:pointer}
@@ -252,7 +252,8 @@ function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e
 $('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('fuku-lang',lang);applyLang()};
 $('#add').onclick=add;$('#cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()};
 $('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',async e=>{e.preventDefault();const en=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);if(en.length){const fl=[];for(const x of en)for(const[f,p]of await walk(x)){f._p=p;fl.push(f)}addFiles(fl)}else if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+const hasF=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});addEventListener('drop',async e=>{if(!hasF(e))return;e.preventDefault();const en=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);if(en.length){const fl=[];for(const x of en)for(const[f,p]of await walk(x)){f._p=p;fl.push(f)}addFiles(fl)}else if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 $('#q').oninput=e=>{S.q=e.target.value;render()};
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){S.f=b.dataset.f;render()}};
 $('#grid').onclick=async e=>{const c=e.target.closest('.card');if(!c)return;
@@ -280,6 +281,9 @@ $('#bMail').onclick=()=>{MAIL=!MAIL;$('#subj').hidden=!MAIL;$('#bMail').classLis
 $('#sPu').onclick=push;$('#sPl').onclick=pull;$('#sOld').onclick=oldImport;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&key)doLock()});
 addEventListener('keydown',e=>{const g=e.target.tagName;if(['INPUT','TEXTAREA'].includes(g)||e.metaKey||e.ctrlKey||$('dialog[open]'))return;if(e.key==='/'){e.preventDefault();$('#q').focus()}if(e.key==='n'){e.preventDefault();$('#cap').focus()}});
+const capEl=$('.cap');['dragenter','dragover'].forEach(n=>capEl.addEventListener(n,e=>{if(hasF(e))capEl.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>capEl.addEventListener(n,e=>{if(n==='drop'||!capEl.contains(e.relatedTarget))capEl.classList.remove('drag')}));
+$('#cap').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();addFiles(f)}});
 (async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;S.token=(await cfgGet('token'))||'';lockCfg=(await cfgGet('lock'))||null;applyLang();if(!(await db))toast(t('noStore'),8000);
  if(lockCfg){$('#lock').hidden=false}else{await load();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
