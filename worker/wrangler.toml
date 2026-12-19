@@ -1,0 +1,13 @@
+name = "fuku"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+
+# Only needed for /backup (Push / Restore in Settings). Create with: wrangler kv namespace create BACKUP
+# [[kv_namespaces]]
+# binding = "BACKUP"
+# id = "PASTE_KV_ID_HERE"
+
+# Secrets (wrangler secret put NAME): POLLINATIONS_KEY, TOKEN (backup), PIN (optional)
+# [vars]
+# POLLINATIONS_MODEL = "openai/gpt-5.4-nano"
+# ALLOW_ORIGIN = "https://easylandx.github.io"
