@@ -1,12 +1,53 @@
-const V='fuku-v4',SH='fuku-share',A=['./','index.html','manifest.json','icon.svg','icon-192.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==SH).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-async function shareIn(r){try{const f=await r.formData(),c=await caches.open(SH);
- await c.put('shared/meta',new Response(JSON.stringify({title:f.get('title')||'',text:f.get('text')||'',url:f.get('url')||''}),{headers:{'content-type':'application/json'}}));
- let n=0;for(const x of f.getAll('files')){if(x&&typeof x==='object'&&x.size!==undefined)await c.put('shared/f'+(n++),new Response(x,{headers:{'content-type':x.type||'application/octet-stream','x-name':encodeURIComponent(x.name||'file')}}))}}catch{}
- return Response.redirect(new URL('./?shared=1',self.registration.scope).href,303)}
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
-if(r.method==='POST'&&u.origin===location.origin&&u.pathname.endsWith('/share')){e.respondWith(shareIn(r));return}
-if(r.method!=='GET'||u.origin!==location.origin)return;
-if(r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname)){e.respondWith(fetch(r).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(ch=>ch.put(r,c))}return x}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))));return}
-e.respondWith(caches.match(r).then(m=>{const n=fetch(r).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(ch=>ch.put(r,c))}return x}).catch(()=>m||caches.match('index.html'));return m||n}))});
+/* Fuku service worker: offline shell + share target (Android "Share to Fuku") */
+const V = 'fuku-v1';
+const SHELL = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'favicon-48.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  /* only old app-shell caches are removed; 'fuku-share' (incoming shared items) is kept */
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => /^fuku-v\d+$/.test(k) && k !== V).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+async function handleShare(req) {
+  const scope = self.registration.scope;
+  try {
+    const fd = await req.formData(), c = await caches.open('fuku-share');
+    await c.put(new Request(new URL('shared/meta', scope)), new Response(JSON.stringify({
+      title: fd.get('title') || '', text: fd.get('text') || '', url: fd.get('url') || ''
+    }), { headers: { 'content-type': 'application/json' } }));
+    let n = 0;
+    for (const f of fd.getAll('files')) {
+      if (!(f instanceof File)) continue;
+      await c.put(new Request(new URL('shared/f' + (n++), scope)), new Response(f, {
+        headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name) }
+      }));
+    }
+  } catch (err) { /* fall through: open the app anyway */ }
+  return Response.redirect(new URL('./?shared=1', scope).href, 303);
+}
+
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method === 'POST' && u.pathname.endsWith('/share-target')) { e.respondWith(handleShare(r)); return; }
+  if (r.method !== 'GET' || u.origin !== location.origin) return; /* worker, fonts and other sites go straight to the network */
+
+  if (r.mode === 'navigate') { /* network first so updates arrive, cache when offline */
+    e.respondWith(fetch(r).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put('./', copy)); }
+      return res;
+    }).catch(() => caches.match('./').then(x => x || caches.match('index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(r).then(hit => {
+    const net = fetch(r).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); }
+      return res;
+    }).catch(() => hit);
+    return hit || net;
+  }));
+});
