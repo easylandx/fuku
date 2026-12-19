@@ -35,7 +35,7 @@ background:radial-gradient(900px 500px at 10% -10%,#ffe3ea 0,transparent 60%),ra
 h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding:8px clamp(16px,4vw,48px) 24px}
 /* header, copied from Dropz and compacted to ONE line at every width */
-header{--s:clamp(22px,6vw,42px);--g:clamp(3px,1vw,9px);padding:clamp(8px,2vw,16px) max(10px,env(safe-area-inset-right)) clamp(8px,2vw,16px) max(10px,env(safe-area-inset-left));background:#FFB703}
+header{--s:clamp(19px,5.4vw,42px);--g:clamp(3px,1vw,9px);padding:clamp(8px,2vw,16px) max(10px,env(safe-area-inset-right)) clamp(8px,2vw,16px) max(10px,env(safe-area-inset-left));background:#FFB703}
 .top{max-width:1180px;margin:0 auto;display:flex;align-items:flex-start;flex-wrap:nowrap;gap:var(--g);overflow-x:auto;scrollbar-width:none}.top::-webkit-scrollbar{display:none}
 .top>*{flex:none}
 header p{margin:0;font-weight:700;color:#4a2f00}
@@ -53,7 +53,7 @@ header .ic svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:2
 .brand b span{color:inherit}
 .brand img{width:calc(var(--s)*1.05);height:calc(var(--s)*1.05);border-radius:26%;display:block;box-shadow:0 2px 6px rgba(74,47,0,.3)}
 .bw{display:flex;flex-direction:column;align-items:flex-start;width:max-content;gap:calc(var(--s)*.08)}
-.tag{width:0;min-width:100%;font-size:clamp(8px,calc(var(--s)*.36),13px);line-height:1.1;font-weight:700;text-align:left}
+.tag{white-space:nowrap;font-size:clamp(7px,calc(var(--s)*.36),13px);line-height:1.1;font-weight:700;text-align:left}
 .qw{display:none;align-items:center;gap:6px;min-width:0}
 header #q{background:#fff;color:#2b2130;border-color:#fff;width:100%;max-width:none;min-width:0;height:var(--s);padding:0 14px;font-size:15px;border-radius:99px}
 @media(min-width:820px){.qw{display:flex;flex:0 1 380px;min-width:120px;margin-left:calc(var(--g)*1.5)}.qw #bQx,#bQ{display:none}}
