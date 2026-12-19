@@ -141,15 +141,16 @@ async function load(){const all=await rec.getAll();items=[];
 const del=id=>rec.del(id);
 
 /* items */
-const base=type=>({id:uid(),type,title:'',text:'',url:'',tags:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
+const base=type=>({id:uid(),type,title:'',text:'',url:'',tags:S.f.startsWith('t:')?[S.f.slice(2)]:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
 async function add(){const raw=$('#cap').value.trim();if(!raw)return;
  const re=/(^|\s)#([\p{L}\d_-]+)/gu,tags=[...raw.matchAll(re)].map(m=>m[2].toLowerCase()),text=raw.replace(re,' ').replace(/[ \t]+\n/g,'\n').trim();
- const lines=text.split('\n'),isUrl=/^https?:\/\/\S+$/.test(text),it=base(isUrl?'link':'note');it.tags=[...new Set(tags)];
+ const lines=text.split('\n'),isUrl=/^https?:\/\/\S+$/.test(text),it=base(isUrl?'link':'note');it.tags=[...new Set([...it.tags,...tags])];
  if(isUrl){it.url=text;it.title=host(text)}else{it.title=lines[0].slice(0,80);it.text=lines.length>1?lines.slice(1).join('\n'):(lines[0].length>80?lines[0]:'')}
- items.push(it);$('#cap').value='';render();try{await put(it)}catch(e){fail(e)}if(isUrl)prev(it)}
+ items.push(it);$('#cap').value='';reveal(it);render();toast(t('saved'));try{await put(it)}catch(e){fail(e)}if(isUrl)prev(it)}
 async function prev(it){if(!S.worker)return;try{const r=await fetch(S.worker.replace(/\/$/,'')+'/preview?url='+encodeURIComponent(it.url)),j=await r.json();
  if(j.title){it.title=j.title.slice(0,120);if(j.description&&!it.text)it.text=j.description.slice(0,300);await put(it);render()}}catch{}}
-async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.bytes=await f.arrayBuffer();items.push(it);await put(it)}render();toast(t('saved'))}
+async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.bytes=await f.arrayBuffer();items.push(it);reveal(it);render();await put(it)}toast(t('saved'))}
+function reveal(it){if(vis().includes(it))return;S.q='';$('#q').value='';if(!vis().includes(it))S.f=it.type}
 const vis=()=>{const q=S.q.toLowerCase(),f=S.f;return items.filter(i=>{
  if(f==='pin'&&!i.pin)return 0;if(['note','link','file'].includes(f)&&i.type!==f)return 0;
  if(f==='due'&&!(i.remind&&i.remind<=today()))return 0;
