@@ -301,7 +301,7 @@ const vis=()=>{const q=S.q.toLowerCase(),f=S.f;return items.filter(i=>{
  if(f.startsWith('c:')&&i.col!==f.slice(2))return 0;if(f.startsWith('t:')&&!i.tags.includes(f.slice(2)))return 0;
  return !q||[i.title,i.text,i.url,i.col,i.tags.join(' '),i.file?.name,i.path].join(' ').toLowerCase().includes(q)}).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.updated-a.updated)};
 function fmt(i){return (i.text||'').split('\n').slice(0,40).map((l,n)=>{const m=l.match(/^- \[( |x)\] (.*)/i);
- if(m)return`<label class="ck"><input type="checkbox" data-id="${i.id}" data-n="${n}" ${m[1]!==' '?'checked':''}><span>${esc(m[2])}</span></label>`;
+ if(m)return`<label class="ck"><input type="checkbox" data-id="${esc(i.id)}" data-n="${n}" ${m[1]!==' '?'checked':''}><span>${esc(m[2])}</span></label>`;
  return`<div>${esc(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')||'&nbsp;'}</div>`}).join('')}
 function norm(i){if(!Array.isArray(i.tags))i.tags=[];if(typeof i.text!=='string')i.text=i.text==null?'':String(i.text);if(typeof i.title!=='string')i.title=String(i.title??'');if(typeof i.col!=='string')i.col='';if(!i.id)i.id=uid()}
 function render(){try{items.forEach(norm);render2(items.filter(i=>!i.trash),items);selUpdate()}catch(e){console.error(e);toast('Display error: '+((e&&e.message)||e),9000)}}
@@ -313,12 +313,14 @@ function render2(items,all){
  +(cols.length?`<h4>${t('cols')}</h4>`+cols.map(x=>b('c:'+x,'📁 '+esc(x),items.filter(i=>i.col===x).length)).join(''):'')
  +(Object.keys(tg).length?`<h4>${t('tags')}</h4>`+Object.entries(tg).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([x,n])=>b('t:'+x,'#'+esc(x),n)).join(''):'');
  $('#cl').innerHTML=cols.map(x=>`<option value="${esc(x)}">`).join('');
- const v=vis();$('#grid').innerHTML=v.length?(S.f==='trash'?`<div class="tb"><button class="danger" data-empty>${t('emptyTrash')}</button></div>`:'')+v.map(i=>{try{return `<article class="card ${i.type} ${i.pin?'pin':''} ${SEL.has(i.id)?'sel':''}" data-id="${i.id}"><div class="k">${{note:'📝',link:'🔗',file:'📎',email:'✉️'}[i.type]} ${esc(i.col||'')}</div>${i.trash?`<button class="x" data-res="${i.id}" title="${t('restore')}" aria-label="${t('restore')}">↩</button>`:`<button class="x" data-del="${i.id}" title="${t('delTip')}" aria-label="${t('delTip')}">🗑</button>`}<h3>${esc(i.title||i.url||'—')}</h3>${i.url?`<a class="u" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(host(i.url))}</a>`:''}${i.file?`<span class="u">${esc(i.path||i.file.name)} · ${Math.max(1,Math.round(i.file.size/1024))} KB</span>`:''}<div class="tx">${fmt(i)}</div><div class="tg">${i.tags.map(x=>`<span>#${esc(x)}</span>`).join('')}${i.remind?`<span class="${i.remind<=today()?'due':''}">⏰ ${esc(i.remind)}</span>`:''}</div>${sugHtml(i)}</article>`}catch{return ''}}).join(''):`<p class="empty">${t('empty')}${items.length&&(S.f!=='all'||S.q)?`<br><br><button id="showAll">${t('showAll')}</button>`:''}</p>`}
+ const v=vis();$('#grid').innerHTML=v.length?(S.f==='trash'?`<div class="tb"><button class="danger" data-empty>${t('emptyTrash')}</button></div>`:'')+v.map(i=>{try{return `<article class="card ${i.type} ${i.pin?'pin':''} ${SEL.has(i.id)?'sel':''}" data-id="${esc(i.id)}"><div class="k">${{note:'📝',link:'🔗',file:'📎',email:'✉️'}[i.type]} ${esc(i.col||'')}</div>${i.trash?`<button class="x" data-res="${esc(i.id)}" title="${t('restore')}" aria-label="${t('restore')}">↩</button>`:`<button class="x" data-del="${esc(i.id)}" title="${t('delTip')}" aria-label="${t('delTip')}">🗑</button>`}<h3>${esc(i.title||i.url||'—')}</h3>${i.url?`<a class="u" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(host(i.url))}</a>`:''}${i.file?`<span class="u">${esc(i.path||i.file.name)} · ${Math.max(1,Math.round(i.file.size/1024))} KB</span>`:''}<div class="tx">${fmt(i)}</div><div class="tg">${i.tags.map(x=>`<span>#${esc(x)}</span>`).join('')}${i.remind?`<span class="${i.remind<=today()?'due':''}">⏰ ${esc(i.remind)}</span>`:''}</div>${sugHtml(i)}</article>`}catch{return ''}}).join(''):`<p class="empty">${t('empty')}${items.length&&(S.f!=='all'||S.q)?`<br><br><button id="showAll">${t('showAll')}</button>`:''}</p>`}
 
 /* editor */
+function resetView(){S.q='';try{$('#q').value=''}catch{}SELMODE=false;SEL.clear();const tb=$('#toast');if(tb&&!tb.querySelector('button'))tb.style.pointerEvents=''}
+function openItem(id){try{const ed=$('#ed');if(ed.open)ed.close();if(!items.some(i=>i.id===id)){render();toast('↻',900);return}edit(id)}catch(err){console.error(err);try{$('#ed').close()}catch{}render();toast('Open error: '+((err&&err.message)||err),6000)}}
 function edit(id){cur=items.find(i=>i.id===id);if(!cur)return;$('#edh').textContent={note:'📝',link:'🔗',file:'📎',email:'✉️'}[cur.type]+' '+t(cur.type);
  $('#eT').value=cur.title;$('#eU').value=cur.url;$('#eX').value=cur.text;$('#eG').value=cur.tags.join(', ');$('#eC').value=cur.col;$('#eR').value=cur.remind;$('#eP').checked=cur.pin;
- $('#eUw').hidden=cur.type==='file';$('#eF').hidden=!cur.bytes;$('#eA').textContent=t(cur.arch?'unarch':'archive');showPv();$('#ed').showModal()}
+ $('#eUw').hidden=cur.type==='file';$('#eF').hidden=!cur.bytes;$('#eA').textContent=t(cur.arch?'unarch':'archive');try{showPv()}catch(err){console.error(err)}$('#ed').showModal()}
 async function saveEd(){Object.assign(cur,{title:$('#eT').value.trim(),url:$('#eU').value.trim(),text:$('#eX').value,tags:[...new Set($('#eG').value.split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))],col:$('#eC').value.trim(),remind:$('#eR').value,pin:$('#eP').checked,updated:Date.now()});
  await put(cur);$('#ed').close();render()}
 
@@ -371,13 +373,13 @@ async function importGeneric(z){let n=0;const re=/(^|\s)#([\p{L}\d_-]+)/gu,tg=s=
    if(!raw.trim()||items.some(i=>i.type==='note'&&i.title===title&&(i.text||'')===body))continue;const it=base('note');it.title=title;it.text=body;it.tags=tg(raw);if(dir)it.col=dir;items.push(it);await safePut(it);n++;continue}
   if(items.some(i=>i.type==='file'&&i.title===nm&&i.file&&i.file.size===d.length))continue;
   const it=base('file');it.title=nm;it.file={name:nm,type:MIME[low]||'',size:d.length};it.path=k;if(dir)it.col=dir;it.bytes=ab(d);items.push(it);await safePut(it);n++}
- if(n)catWave();render();say(n?t('imported',n):t('imported',0))}
+ if(n)catWave();resetView();render();say(n?t('imported',n):t('imported',0));if(n)try{$('#ds').close()}catch{}}
 async function importZip(f){try{say('…');const z=await zipR(await f.arrayBuffer()),dk=Object.keys(z).find(k=>/(^|\/)(fuku|manifest)\.json$/.test(k)&&/"app"\s*:\s*"fuku"/.test(dec.decode(z[k]).slice(0,400))),dj=dk&&z[dk];if(!dj)return await importGeneric(z);const j=JSON.parse(dec.decode(dj));if(j.app!=='fuku'||j.locked)throw 0;let n=0;
  for(const m of j.items){if(m.type==='folder'||(m.id&&items.some(i=>i.id===m.id)))continue;const it={...m};if(!it.id||typeof it.id!=='string')it.id=uid();DEAD.delete(it.id);
   if(j.schema){it.text=m.body||'';it.pin=!!m.pinned;it.arch=!!m.archived;it.url=m.url||'';it.tags=m.tags||[];it.remind='';it.col=m.path&&m.path.includes('/')?m.path.split('/')[0]:'';if(m.type==='file')it.file={name:m.title,type:m.mime||'',size:m.size||0}}
   const p=j.schema?m.filePath:Object.keys(z).find(k=>k.includes('files/'+m.id+'-'));if(p&&z[p])it.bytes=ab(z[p]);
   items.push(it);await safePut(it);n++}
- await deadSave();if(n)catWave();render();say(t('imported',n))}catch(e){console.error(e);render();say(t('badzip'))}}
+ await deadSave();if(n)catWave();resetView();render();say(t('imported',n));if(n)try{$('#ds').close()}catch{}}catch(e){console.error(e);render();say(t('badzip'))}}
 const bk=()=>S.worker.replace(/\/$/,'')+'/backup',auth=()=>({authorization:'Bearer '+(S.token||'')});
 async function push(){try{const r=await fetch(bk(),{method:'PUT',headers:auth(),body:await buildZip()});if(!r.ok)throw 0;say(t('pushed'))}catch{say(t('pushErr'))}}
 async function pull(){try{const r=await fetch(bk(),{headers:auth()});if(!r.ok)throw 0;await importZip(new File([await r.blob()],'r.zip'))}catch{say(t('pushErr'))}}
@@ -395,7 +397,7 @@ function setBox(){$('#pwb').innerHTML=lockCfg?`<p class="hint">${t('pwOn')}</p><
  $('#pOff')&&($('#pOff').onclick=async()=>{key=null;lockCfg=null;await cfgSet('lock',null);for(const i of items)await put(i);clearTimeout(timer);setBox();toast(t('pwGone'))});
  $('#pLock')&&($('#pLock').onclick=()=>{$('#ds').close();doLock()})}
 function doLock(){key=null;items=[];render();$('#lock').hidden=false;$('#lp').value='';$('#lp').focus()}
-async function unlock(){try{key=await derive($('#lp').value,lockCfg.salt,lockCfg.it||250000);await open(lockCfg.chk);await load();await afterLoad();$('#lock').hidden=true;$('#le').textContent='';render();arm()}catch{key=null;$('#le').textContent=t('bad')}}
+async function unlock(){try{key=await derive($('#lp').value,lockCfg.salt,lockCfg.it||250000);await open(lockCfg.chk);await load();await afterLoad();resetView();$('#lock').hidden=true;$('#le').textContent='';render();arm()}catch{key=null;$('#le').textContent=t('bad')}}
 function arm(){clearTimeout(timer);if(key)timer=setTimeout(doLock,(+ls.get('fuku-idle')||5)*6e4)}
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,arm));
 
@@ -435,7 +437,7 @@ $('#grid').onclick=async e=>{if(e.target.closest('[data-empty]')){const ids=item
  if(e.target.closest('[data-res]')){restoreItems([c.dataset.id]);return}
  {const sg=e.target.closest('[data-sg]'),sx=e.target.closest('[data-sgx]'),sc=e.target.closest('[data-sgc]');if(sg||sx||sc){acceptSug(c.dataset.id,sg&&sg.dataset.sg,!!sx,!!sc);return}}
  if(e.target.type==='checkbox'){const it=items.find(i=>i.id===e.target.dataset.id),ls=it.text.split('\n'),n=+e.target.dataset.n;ls[n]=ls[n].replace(/^- \[( |x)\]/i,e.target.checked?'- [x]':'- [ ]');it.text=ls.join('\n');it.updated=Date.now();await put(it);return}
- if(e.target.closest('a'))return;edit(c.dataset.id)};
+ if(e.target.closest('a'))return;openItem(c.dataset.id)};
 $('#eS').onclick=saveEd;$('#eN').onclick=()=>$('#ed').close();
 $('#eD').onclick=async()=>{if(cur.trash){if(!confirm(t('confirm')))return;const id=cur.id;$('#ed').close();await purgeItems([id])}else{const id=cur.id;$('#ed').close();await trashItems([id])}};
 $('#eF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cur.bytes],{type:cur.file.type}));a.download=cur.file.name;a.click()};
@@ -512,6 +514,6 @@ document.addEventListener('paste',e=>{const g=e.target;if(g!==$('#cap')&&(/^(INP
  e.preventDefault();const st=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
  addFiles(fl.map((f,k)=>/^(image\.(png|jpe?g|gif|webp)|)$/i.test(f.name)?new File([f],'screenshot-'+st+(fl.length>1?'-'+(k+1):'')+'.'+((f.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:f.type}):f))});
 (async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;S.token=(await cfgGet('token'))||'';lockCfg=(await cfgGet('lock'))||null;applyLang();if(!(await db))toast(t('noStore'),8000);
- if(lockCfg){$('#lock').hidden=false}else{await load();await afterLoad();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
+ if(lockCfg){$('#lock').hidden=false}else{await load();await afterLoad();resetView();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('fuku-sw.js',{scope:'/fuku/'}).catch(()=>{})})();
 </script></body></html>
