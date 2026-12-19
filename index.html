@@ -90,7 +90,7 @@ input:focus,textarea:focus,button:focus-visible,.btn:focus-within{outline:3px so
 .catav g,.catav .arm{transform-box:view-box}
 .catav .earL{transform-origin:42px 54px;animation:earL 7s infinite}.catav .earR{transform-origin:74px 54px;animation:earR 9s 2s infinite}
 .catav .joy{animation:joyK 8s infinite}.catav .look{animation:openK 8s infinite}
-.catav .arm{transform-origin:84.5px 92px;animation:beckon 2.6s ease-in-out infinite}
+.catav .arm{transform-origin:84.5px 92px}
 .catav.happy .joy{animation:none;opacity:1}.catav.happy .look{animation:none;opacity:0}
 .catav.wave .arm{animation:beckon .8s ease-in-out 3}.catav.wave .earL,.catav.wave .earR{animation:perk .5s ease-out 2}
 @keyframes beckon{0%,100%{transform:rotate(0)}50%{transform:rotate(118deg)}}
@@ -293,7 +293,7 @@ async function add(){const raw=$('#cap').value.trim();if(!raw)return;catWave();
  items.push(it);$('#cap').value='';reveal(it);render();toast(t('saved'));try{await put(it)}catch(e){fail(e)}if(isUrl)prev(it).then(()=>autoTag(it));else autoTag(it)}
 async function prev(it){if(!S.worker)return;try{const r=await fetch(S.worker.replace(/\/$/,'')+'/preview?url='+encodeURIComponent(it.url)),j=await r.json();
  if(j.title){it.title=j.title.slice(0,120);if(j.description&&!it.text)it.text=j.description.slice(0,300);await put(it);render()}}catch{}}
-async function addFiles(fl){fl=[...fl];const zs=fl.filter(f=>/\.zip$/i.test(f.name)||f.type==='application/zip'||f.type==='application/x-zip-compressed');fl=fl.filter(f=>!zs.includes(f));for(const z of zs)await importZip(z);let k=0;for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.path=f._p||f.webkitRelativePath||'';if(it.path.includes('/'))it.col=it.col||it.path.split('/')[0];else it.path='';it.bytes=await f.arrayBuffer();items.push(it);try{await put(it)}catch(e){fail(e)}if(++k%25===0)render()}if(fl.length){reveal(items[items.length-1]);render();toast(t('saved'))}}
+async function addFiles(fl){fl=[...fl];if(fl.length)catWave();const zs=fl.filter(f=>/\.zip$/i.test(f.name)||f.type==='application/zip'||f.type==='application/x-zip-compressed');fl=fl.filter(f=>!zs.includes(f));for(const z of zs)await importZip(z);let k=0;for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.path=f._p||f.webkitRelativePath||'';if(it.path.includes('/'))it.col=it.col||it.path.split('/')[0];else it.path='';it.bytes=await f.arrayBuffer();items.push(it);try{await put(it)}catch(e){fail(e)}if(++k%25===0)render()}if(fl.length){reveal(items[items.length-1]);render();toast(t('saved'))}}
 function reveal(it){if(vis().includes(it))return;S.q='';$('#q').value='';if(!vis().includes(it))S.f=it.type}
 const vis=()=>{const q=S.q.toLowerCase(),f=S.f;return items.filter(i=>{
  if(f==='trash'){if(!i.trash)return 0}else{if(i.trash)return 0;if(f==='arc'){if(!i.arch)return 0}else if(i.arch)return 0}if(f==='pin'&&!i.pin)return 0;if(['note','link','file','email'].includes(f)&&i.type!==f)return 0;
@@ -371,13 +371,13 @@ async function importGeneric(z){let n=0;const re=/(^|\s)#([\p{L}\d_-]+)/gu,tg=s=
    if(!raw.trim()||items.some(i=>i.type==='note'&&i.title===title&&(i.text||'')===body))continue;const it=base('note');it.title=title;it.text=body;it.tags=tg(raw);if(dir)it.col=dir;items.push(it);await safePut(it);n++;continue}
   if(items.some(i=>i.type==='file'&&i.title===nm&&i.file&&i.file.size===d.length))continue;
   const it=base('file');it.title=nm;it.file={name:nm,type:MIME[low]||'',size:d.length};it.path=k;if(dir)it.col=dir;it.bytes=ab(d);items.push(it);await safePut(it);n++}
- render();say(n?t('imported',n):t('imported',0))}
+ if(n)catWave();render();say(n?t('imported',n):t('imported',0))}
 async function importZip(f){try{say('…');const z=await zipR(await f.arrayBuffer()),dk=Object.keys(z).find(k=>/(^|\/)(fuku|manifest)\.json$/.test(k)&&/"app"\s*:\s*"fuku"/.test(dec.decode(z[k]).slice(0,400))),dj=dk&&z[dk];if(!dj)return await importGeneric(z);const j=JSON.parse(dec.decode(dj));if(j.app!=='fuku'||j.locked)throw 0;let n=0;
  for(const m of j.items){if(m.type==='folder'||(m.id&&items.some(i=>i.id===m.id)))continue;const it={...m};if(!it.id||typeof it.id!=='string')it.id=uid();DEAD.delete(it.id);
   if(j.schema){it.text=m.body||'';it.pin=!!m.pinned;it.arch=!!m.archived;it.url=m.url||'';it.tags=m.tags||[];it.remind='';it.col=m.path&&m.path.includes('/')?m.path.split('/')[0]:'';if(m.type==='file')it.file={name:m.title,type:m.mime||'',size:m.size||0}}
   const p=j.schema?m.filePath:Object.keys(z).find(k=>k.includes('files/'+m.id+'-'));if(p&&z[p])it.bytes=ab(z[p]);
   items.push(it);await safePut(it);n++}
- await deadSave();render();say(t('imported',n))}catch(e){console.error(e);render();say(t('badzip'))}}
+ await deadSave();if(n)catWave();render();say(t('imported',n))}catch(e){console.error(e);render();say(t('badzip'))}}
 const bk=()=>S.worker.replace(/\/$/,'')+'/backup',auth=()=>({authorization:'Bearer '+(S.token||'')});
 async function push(){try{const r=await fetch(bk(),{method:'PUT',headers:auth(),body:await buildZip()});if(!r.ok)throw 0;say(t('pushed'))}catch{say(t('pushErr'))}}
 async function pull(){try{const r=await fetch(bk(),{headers:auth()});if(!r.ok)throw 0;await importZip(new File([await r.blob()],'r.zip'))}catch{say(t('pushErr'))}}
@@ -420,7 +420,7 @@ $('#help').addEventListener('close',()=>$('#info').setAttribute('aria-expanded',
 function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));$$('[data-a]').forEach(e=>{const v=t(e.dataset.a);e.title=v;e.setAttribute('aria-label',v)});hdrLang();render()}
 $('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('fuku-lang',lang);applyLang()};
 function catWave(){const c=$('#cat');if(!c)return;c.classList.remove('wave','happy','typing');void c.getBoundingClientRect();c.classList.add('wave','happy');clearTimeout(catWave.t);catWave.t=setTimeout(()=>c.classList.remove('wave','happy'),2600)}
-$('#cat').onclick=catWave;
+
 $('#add').onclick=add;$('#cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()};
 $('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 const hasF=e=>[...(e.dataTransfer?.types||[])].includes('Files');
