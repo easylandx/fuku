@@ -283,7 +283,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&key)doLock
 addEventListener('keydown',e=>{const g=e.target.tagName;if(['INPUT','TEXTAREA'].includes(g)||e.metaKey||e.ctrlKey||$('dialog[open]'))return;if(e.key==='/'){e.preventDefault();$('#q').focus()}if(e.key==='n'){e.preventDefault();$('#cap').focus()}});
 const capEl=$('.cap');['dragenter','dragover'].forEach(n=>capEl.addEventListener(n,e=>{if(hasF(e))capEl.classList.add('drag')}));
 ['dragleave','drop'].forEach(n=>capEl.addEventListener(n,e=>{if(n==='drop'||!capEl.contains(e.relatedTarget))capEl.classList.remove('drag')}));
-$('#cap').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();addFiles(f)}});
+document.addEventListener('paste',e=>{const g=e.target;if(g!==$('#cap')&&(/^(INPUT|TEXTAREA|SELECT)$/.test(g.tagName)||g.isContentEditable||$('dialog[open]')))return;
+ const cd=e.clipboardData;if(!cd)return;let fl=[...cd.items||[]].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(!fl.length)fl=[...cd.files||[]];if(!fl.length)return;
+ const txt=(cd.getData('text/plain')||'').trim();if(txt&&fl.every(f=>f.type.startsWith('image/')))return;
+ e.preventDefault();const st=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+ addFiles(fl.map((f,k)=>/^(image\.(png|jpe?g|gif|webp)|)$/i.test(f.name)?new File([f],'screenshot-'+st+(fl.length>1?'-'+(k+1):'')+'.'+((f.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:f.type}):f))});
 (async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;S.token=(await cfgGet('token'))||'';lockCfg=(await cfgGet('lock'))||null;applyLang();if(!(await db))toast(t('noStore'),8000);
  if(lockCfg){$('#lock').hidden=false}else{await load();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
