@@ -1,5 +1,5 @@
 /* Fuku service worker: offline shell + share target (Android "Share to Fuku") */
-const V = 'fuku-v1';
+const V = 'fuku-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'favicon-48.png'];
 
 self.addEventListener('install', e => {
