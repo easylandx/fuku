@@ -89,21 +89,18 @@ input:focus,textarea:focus,button:focus-visible,.btn:focus-within{outline:3px so
 .catav svg{width:100%;height:100%;display:block;overflow:hidden;border-radius:24%}
 .catav g,.catav .arm{transform-box:view-box}
 .catav .earL{transform-origin:42px 54px;animation:earL 7s infinite}.catav .earR{transform-origin:74px 54px;animation:earR 9s 2s infinite}
-.catav .look{animation:look 10s ease-in-out infinite}.catav .blink{transform-origin:58px 66px;animation:blink 4.6s infinite}
-.catav .arm{transform-origin:86px 92px;animation:sway 3.6s ease-in-out infinite}
-.catav .joy{opacity:0}
-.catav.typing .look{animation:none;transform:translate(-2.6px,2.6px)}
-.catav.happy .look,.catav.happy .blink{opacity:0}.catav.happy .joy{opacity:1}
-.catav.wave .arm{animation:wave 1.5s ease-in-out 1}.catav.wave .earL,.catav.wave .earR{animation:perk .5s ease-out 2}
+.catav .joy{animation:joyK 8s infinite}.catav .look{animation:openK 8s infinite}
+.catav .arm{transform-origin:84.5px 92px;animation:beckon 2.6s ease-in-out infinite}
+.catav.happy .joy{animation:none;opacity:1}.catav.happy .look{animation:none;opacity:0}
+.catav.wave .arm{animation:beckon .8s ease-in-out 3}.catav.wave .earL,.catav.wave .earR{animation:perk .5s ease-out 2}
+@keyframes beckon{0%,100%{transform:rotate(0)}50%{transform:rotate(118deg)}}
+@keyframes joyK{0%,70%,92%,100%{opacity:1}72%,90%{opacity:0}}
+@keyframes openK{0%,70%,92%,100%{opacity:0}72%,90%{opacity:1}}
 @keyframes earL{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-13deg)}92%{transform:rotate(5deg)}95%{transform:rotate(-6deg)}}
 @keyframes earR{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(13deg)}92%{transform:rotate(-5deg)}95%{transform:rotate(6deg)}}
 @keyframes perk{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
-@keyframes look{0%,25%{transform:translate(0,0)}32%,50%{transform:translate(2.6px,.6px)}58%,78%{transform:translate(-2.6px,0)}86%,100%{transform:translate(0,0)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
-@keyframes wave{0%{transform:rotate(0)}15%{transform:rotate(-30deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-30deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-30deg)}100%{transform:rotate(0)}}
 @media(max-width:480px){.catav{width:62px;height:62px;top:10px;right:10px}.cap textarea{padding-right:74px}}
-@media(prefers-reduced-motion:reduce){.catav .earL,.catav .earR,.catav .look,.catav .blink,.catav .arm{animation:none}.catav.wave .arm{animation:wave 1.5s ease-in-out 1}}
+@media(prefers-reduced-motion:reduce){.catav .earL,.catav .earR,.catav .look,.catav .joy,.catav .arm{animation:none}.catav .look{opacity:0}.catav.wave .arm{animation:beckon 1.6s ease-in-out 1}}
 .cap textarea:focus{outline:0}.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .lay{display:grid;grid-template-columns:210px 1fr;gap:26px;align-items:start}
 nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
@@ -148,9 +145,9 @@ button.on{border-color:var(--gold);background:#fff1c2}dialog{max-height:90vh;ove
 <div class="tools"><a id="share" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a><button type="button" id="info" aria-haspopup="dialog" aria-expanded="false" aria-controls="help">i</button><button type="button" id="bLang"></button></div>
 </div></header>
 <div class="wrap">
-<section class="cap"><div class="catav" id="cat" role="img" aria-label="Maneki-neko"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#7FD1F0"/>
+<section class="cap"><div class="catav" id="cat" role="img" aria-label="Maneki-neko"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#7FD1F0"/><g transform="translate(-6 0)">
 <ellipse cx="58" cy="100" rx="31" ry="26" fill="#fff"/>
-<g class="arm"><rect x="84" y="50" width="15" height="44" rx="7.5" fill="#fff"/><circle cx="91.5" cy="59" r="4.6" fill="#FF8FB1"/></g>
+<g class="arm"><rect x="78" y="56" width="13" height="38" rx="6.5" fill="#fff"/><circle cx="84.5" cy="64.5" r="4.2" fill="#FF8FB1"/></g>
 <g class="earL"><path d="M31 58 L33 25 L53 44Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M37 50 L38 34 L48 44Z" fill="#FF8FB1"/></g>
 <g class="earR"><path d="M85 58 L83 25 L63 44Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M79 50 L78 34 L68 44Z" fill="#FF8FB1"/></g>
 <ellipse cx="58" cy="68" rx="30" ry="23" fill="#fff"/>
@@ -159,7 +156,7 @@ button.on{border-color:var(--gold);background:#fff1c2}dialog{max-height:90vh;ove
 <g class="joy" fill="none" stroke="#3a2f1d" stroke-width="2.8" stroke-linecap="round"><path d="M41.5 67.5q5.5-7 11 0"/><path d="M63.5 67.5q5.5-7 11 0"/></g>
 <path d="M55 73h6l-3 3.6z" fill="#FF8FB1"/><path d="M58 76.6q-2.6 3-6 1.2M58 76.6q2.6 3 6 1.2" fill="none" stroke="#3a2f1d" stroke-width="1.5" stroke-linecap="round"/>
 <path d="M37 89q21 11 42 0" fill="none" stroke="#E9566F" stroke-width="6.5" stroke-linecap="round"/><circle cx="58" cy="97" r="4.2" fill="#FFB703"/>
-<circle cx="37" cy="106" r="11" fill="#FFB703" stroke="#E0A416" stroke-width="2"/><circle cx="37" cy="106" r="5.8" fill="none" stroke="#E0A416" stroke-width="2"/></svg></div><input type="text" id="subj" data-p="subj" hidden><textarea id="cap" data-p="cap"></textarea>
+<circle cx="37" cy="106" r="11" fill="#FFB703" stroke="#E0A416" stroke-width="2"/><circle cx="37" cy="106" r="5.8" fill="none" stroke="#E0A416" stroke-width="2"/></g></svg></div><input type="text" id="subj" data-p="subj" hidden><textarea id="cap" data-p="cap"></textarea>
 <div class="row"><label class="btn">📎 <span data-i="attach"></span><input type="file" id="fi" multiple hidden></label><label class="btn">📁 <span data-i="folder"></span><input type="file" id="fd" webkitdirectory hidden></label><button id="bMail" data-i="mail"></button><button class="pri" id="add" data-i="add"></button></div></section>
 <div class="lay"><nav id="nav"></nav><section id="grid"></section></div>
 </div>
@@ -403,8 +400,8 @@ $('#help').addEventListener('close',()=>$('#info').setAttribute('aria-expanded',
 /* ui */
 function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));$$('[data-a]').forEach(e=>{const v=t(e.dataset.a);e.title=v;e.setAttribute('aria-label',v)});hdrLang();render()}
 $('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';ls.set('fuku-lang',lang);applyLang()};
-function catWave(){const c=$('#cat');if(!c)return;c.classList.remove('wave','happy','typing');void c.getBoundingClientRect();c.classList.add('wave','happy');clearTimeout(catWave.t);catWave.t=setTimeout(()=>c.classList.remove('wave','happy'),1700)}
-$('#cat').onclick=catWave;let catT;$('#cap').addEventListener('input',()=>{const c=$('#cat');c.classList.add('typing');clearTimeout(catT);catT=setTimeout(()=>c.classList.remove('typing'),1200)});
+function catWave(){const c=$('#cat');if(!c)return;c.classList.remove('wave','happy','typing');void c.getBoundingClientRect();c.classList.add('wave','happy');clearTimeout(catWave.t);catWave.t=setTimeout(()=>c.classList.remove('wave','happy'),2600)}
+$('#cat').onclick=catWave;
 $('#add').onclick=add;$('#cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()};
 $('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 const hasF=e=>[...(e.dataTransfer?.types||[])].includes('Files');
