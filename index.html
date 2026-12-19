@@ -289,6 +289,9 @@ async function delItem(id){const it=items.find(i=>i.id===id);if(!it)return;items
 $('#sDelN').onclick=async()=>{const list=items.filter(i=>i.type==='note');if(!list.length)return toast(t('noNotes'));if(!confirm(t('delNc',list.length)))return;$('#ds').close();
  items=items.filter(i=>i.type!=='note');S.f='all';render();try{for(const i of list)await del(i.id)}catch(e){fail(e)}
  const el=$('#toast');el.textContent=t('deleted')+' ('+list.length+') ';const b=document.createElement('button');b.textContent=t('undo');b.onclick=async()=>{b.disabled=true;items.push(...list);try{for(const i of list)await put(i)}catch(e){fail(e)}render();el.classList.remove('on')};el.append(b);el.style.pointerEvents='auto';el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{el.classList.remove('on');el.style.pointerEvents=''},10000)};
+document.querySelectorAll('dialog').forEach(d=>{let down=false;const out=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+ d.addEventListener('pointerdown',e=>{down=e.target===d&&out(e)});
+ d.addEventListener('click',e=>{if(down&&e.target===d&&out(e)){down=false;d.id==='ed'?saveEd():d.close()}})});
 const capEl=$('.cap');['dragenter','dragover'].forEach(n=>capEl.addEventListener(n,e=>{if(hasF(e))capEl.classList.add('drag')}));
 ['dragleave','drop'].forEach(n=>capEl.addEventListener(n,e=>{if(n==='drop'||!capEl.contains(e.relatedTarget))capEl.classList.remove('drag')}));
 document.addEventListener('paste',e=>{const g=e.target;if(g!==$('#cap')&&(/^(INPUT|TEXTAREA|SELECT)$/.test(g.tagName)||g.isContentEditable||$('dialog[open]')))return;
