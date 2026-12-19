@@ -474,7 +474,12 @@ async function trashItems(ids){ids=[...new Set(ids)];await setTrash(ids,Date.now
 async function restoreItems(ids){await setTrash(ids,0);SEL.clear();backToAll();render();toast(t('restored'))}
 async function purgeItems(ids){ids=[...new Set(ids)];const S2=new Set(ids);items=items.filter(i=>!S2.has(i.id));ids.forEach(id=>DEAD.add(id));await deadSave();for(const id of ids){try{await del(id)}catch(e){fail(e)}}SEL.clear();backToAll();render()}
 async function purgeOld(){const old=items.filter(i=>i.trash&&Date.now()-i.trash>30*864e5).map(i=>i.id);if(old.length)await purgeItems(old)}
-async function afterLoad(){await purgeOld();await takeShared()}
+function helpMd(){const d=document.createElement('div');d.innerHTML=t('helpHtml');const out=[];let title='';
+ d.querySelectorAll('h1,h2,h3,h4,p,li').forEach(e=>{const x=e.textContent.replace(/\s+/g,' ').trim();if(!x)return;const n=e.tagName;if(/^H\d$/.test(n)){if(!title)title=x;else out.push('\n'+x)}else if(n==='LI')out.push('- '+x);else out.push(x)});
+ if(!out.length)out.push(d.textContent.trim());return{title:title||'Fuku',text:out.join('\n').trim()}}
+async function helpNote(){const old=items.filter(i=>i.auto==='help');items=items.filter(i=>i.auto!=='help');for(const o of old){try{await del(o.id)}catch{}}
+ const h=helpMd(),it=base('note');it.title=h.title.slice(0,80);it.text=h.text;it.tags=[];it.col='';it.auto='help';items.push(it);try{await put(it)}catch(e){fail(e)}}
+async function afterLoad(){await purgeOld();await takeShared();await helpNote()}
 $('#bSel').onclick=()=>{SELMODE=!SELMODE;SEL.clear();render()};
 $('#bCancel').onclick=()=>{SELMODE=false;SEL.clear();render()};
 $('#bAll').onclick=()=>{const v=vis(),all=v.every(i=>SEL.has(i.id));v.forEach(i=>all?SEL.delete(i.id):SEL.add(i.id));render()};
