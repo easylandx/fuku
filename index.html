@@ -181,7 +181,8 @@ button.on{border-color:var(--gold);background:#fff1c2}dialog{max-height:90vh;ove
 <input type="text" id="ci" data-p="askph"><div class="acts"><button id="cC" data-i="cn"></button><button class="pri" id="cS" data-i="send"></button></div></dialog>
 
 <dialog id="ds"><h2 data-i="set"></h2>
-<label data-i="bk"></label><div class="row" style="justify-content:flex-start"><button id="sE" data-i="exp"></button><label class="btn"><span data-i="imp"></span><input type="file" id="sI" accept=".zip" hidden></label></div>
+<label data-i="bk"></label><div class="row" style="justify-content:flex-start"><button id="sE" data-i="exp"></button><label class="btn"><span data-i="imp"></span><input type="file" id="sI" accept=".zip,application/zip" hidden></label></div>
+<p class="hint" id="impMsg" role="status" aria-live="polite"></p>
 <p class="hint" data-i="expNote"></p>
 <label data-i="pwh"></label><div id="pwb"></div>
 <label data-i="wk"></label><input type="url" id="sW" placeholder="https://fuku.paniaguai.workers.dev"><p class="hint" data-i="wkh"></p>
@@ -351,17 +352,28 @@ async function buildZip(){const idx=[],fl=[];let md='';
   if(i.type==='note'||i.type==='email')fl.push(['notes/'+slug(i.title)+'-'+i.id.slice(0,4)+'.md',new Blob([`# ${i.title}\n\n${i.text||''}\n`])]);
   if(i.type==='link')md+=`- [${i.title||i.url}](${i.url}) ${i.tags.map(x=>'#'+x).join(' ')}\n`}
  fl.push(['links.md',new Blob([md])],['fuku.json',new Blob([JSON.stringify({app:'fuku',v:2,items:idx},null,1)])]);return zipW(fl)}
-async function exportZip(){const a=document.createElement('a');a.href=URL.createObjectURL(await buildZip());a.download='fuku-backup-'+today()+'.zip';a.click();toast(t('exported'))}
+async function exportZip(){const a=document.createElement('a');a.href=URL.createObjectURL(await buildZip());a.download='fuku-backup-'+today()+'.zip';a.click();say(t('exported'))}
 const ab=u=>u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength);
-async function importZip(f){try{const z=await zipR(await f.arrayBuffer()),dj=z['fuku.json']||z['manifest.json'];if(!dj)throw 0;const j=JSON.parse(dec.decode(dj));if(j.app!=='fuku'||j.locked)throw 0;let n=0;
+const say=m=>{toast(m,5000);const e=$('#impMsg');if(e)e.textContent=m};
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf',mp3:'audio/mpeg',mp4:'video/mp4',txt:'text/plain',json:'application/json'};
+async function importGeneric(z){let n=0;const re=/(^|\s)#([\p{L}\d_-]+)/gu,tg=s=>[...new Set([...s.matchAll(re)].map(m=>m[2].toLowerCase()))];
+ for(const[k,d]of Object.entries(z)){if(k.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(k))continue;const nm=k.split('/').pop(),low=((nm.match(/\.([^.]+)$/)||[])[1]||'').toLowerCase(),dir=k.includes('/')?k.split('/')[0]:'';
+  if(low==='md'||low==='txt'){const raw=dec.decode(d);
+   if(/^links\.md$/i.test(nm)){for(const ln of raw.split('\n')){const m=ln.match(/^- \[(.*?)\]\((\S+?)\)\s*(.*)$/);if(!m||items.some(i=>i.url===m[2]))continue;const it=base('link');it.url=m[2];it.title=m[1];it.tags=tg(m[3]);items.push(it);await put(it);n++}continue}
+   const lines=raw.trim().split('\n'),title=(lines[0].replace(/^#+\s*/,'').trim()||nm.replace(/\.[^.]+$/,'')).slice(0,80),body=lines.slice(1).join('\n').trim();
+   if(!raw.trim()||items.some(i=>i.type==='note'&&i.title===title&&(i.text||'')===body))continue;const it=base('note');it.title=title;it.text=body;it.tags=tg(raw);if(dir)it.col=dir;items.push(it);await put(it);n++;continue}
+  if(items.some(i=>i.type==='file'&&i.title===nm&&i.file&&i.file.size===d.length))continue;
+  const it=base('file');it.title=nm;it.file={name:nm,type:MIME[low]||'',size:d.length};it.path=k;if(dir)it.col=dir;it.bytes=ab(d);items.push(it);await put(it);n++}
+ render();say(n?t('imported',n):t('imported',0))}
+async function importZip(f){try{say('…');const z=await zipR(await f.arrayBuffer()),dk=Object.keys(z).find(k=>/(^|\/)(fuku|manifest)\.json$/.test(k)&&/"app"\s*:\s*"fuku"/.test(dec.decode(z[k]).slice(0,400))),dj=dk&&z[dk];if(!dj)return await importGeneric(z);const j=JSON.parse(dec.decode(dj));if(j.app!=='fuku'||j.locked)throw 0;let n=0;
  for(const m of j.items){if(m.type==='folder'||items.some(i=>i.id===m.id))continue;const it={...m};
   if(j.schema){it.text=m.body||'';it.pin=!!m.pinned;it.arch=!!m.archived;it.url=m.url||'';it.tags=m.tags||[];it.remind='';it.col=m.path&&m.path.includes('/')?m.path.split('/')[0]:'';if(m.type==='file')it.file={name:m.title,type:m.mime||'',size:m.size||0}}
-  const p=j.schema?m.filePath:Object.keys(z).find(k=>k.startsWith('files/'+m.id+'-'));if(p&&z[p])it.bytes=ab(z[p]);
+  const p=j.schema?m.filePath:Object.keys(z).find(k=>k.includes('files/'+m.id+'-'));if(p&&z[p])it.bytes=ab(z[p]);
   items.push(it);await put(it);n++}
- render();toast(t('imported',n))}catch{toast(t('badzip'))}}
+ render();say(t('imported',n))}catch(e){console.error(e);say(t('badzip'))}}
 const bk=()=>S.worker.replace(/\/$/,'')+'/backup',auth=()=>({authorization:'Bearer '+(S.token||'')});
-async function push(){try{const r=await fetch(bk(),{method:'PUT',headers:auth(),body:await buildZip()});if(!r.ok)throw 0;toast(t('pushed'))}catch{toast(t('pushErr'))}}
-async function pull(){try{const r=await fetch(bk(),{headers:auth()});if(!r.ok)throw 0;await importZip(new File([await r.blob()],'r.zip'))}catch{toast(t('pushErr'))}}
+async function push(){try{const r=await fetch(bk(),{method:'PUT',headers:auth(),body:await buildZip()});if(!r.ok)throw 0;say(t('pushed'))}catch{say(t('pushErr'))}}
+async function pull(){try{const r=await fetch(bk(),{headers:auth()});if(!r.ok)throw 0;await importZip(new File([await r.blob()],'r.zip'))}catch{say(t('pushErr'))}}
 async function oldImport(){let n=0;try{const dbs=indexedDB.databases?await indexedDB.databases():null;if(dbs&&!dbs.some(x=>x.name==='fuku'))throw 0;
  const d=await new Promise((res,rej)=>{const r=indexedDB.open('fuku');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!d.objectStoreNames.contains('items'))throw 0;
  const all=await new Promise(res=>{const q=d.transaction('items').objectStore('items').getAll();q.onsuccess=()=>res(q.result)});let root=null;try{root=await navigator.storage.getDirectory()}catch{}
