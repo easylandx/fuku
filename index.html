@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuku</title>
+<meta name="theme-color" content="#fff6dc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#fff6dc;--paper:#fffdf5;--ink:#3a2f1d;--mute:#8a7a58;--gold:#e0a416;--teal:#16a394;--rose:#e9566f;--violet:#8a63d2;--line:#f0dfae;--r:18px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:0 clamp(16px,4vw,48px) 48px;
+background:radial-gradient(900px 500px at 10% -10%,#ffe3ea 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#d9f4ee 0,transparent 60%),var(--bg)}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:18px 0 10px}
+.logo{display:flex;align-items:center;gap:10px;font:800 28px Fraunces,Georgia,serif;margin-right:auto}
+.logo svg{width:38px;height:38px}.logo small{display:block;font:400 13px Figtree,sans-serif;color:var(--mute);margin-top:-4px}
+input,textarea,select,button{font:inherit;color:inherit}
+input[type=search],input[type=text],input[type=password],input[type=url],input[type=date],textarea{width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+input:focus,textarea:focus,button:focus-visible,.btn:focus-within{outline:3px solid #16a39466;outline-offset:1px}
+#q{max-width:300px}
+.btn,button{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;background:#fff;border:2px solid var(--line);font-weight:600}
+.btn:hover,button:hover{border-color:var(--gold)}
+.pri{background:linear-gradient(135deg,#f6c84c,#ee7c8f);border-color:transparent;color:#3a2410}
+.danger{color:#c0304a}
+.cap{background:var(--paper);border:2px solid var(--line);border-radius:26px;padding:16px;margin:10px 0 22px;box-shadow:0 10px 30px #e0a41622}
+.cap textarea{min-height:92px;border:0;background:transparent;resize:vertical;font-size:18px;padding:6px}
+.cap textarea:focus{outline:0}.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.lay{display:grid;grid-template-columns:210px 1fr;gap:26px;align-items:start}
+nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
+nav button{display:flex;justify-content:space-between;text-align:left;border-radius:12px;border-color:transparent;background:transparent}
+nav button.on{background:#fff;border-color:var(--gold)}nav i{font-style:normal;color:var(--mute);font-weight:400}
+nav h4{font-size:15px;margin:14px 6px 4px;color:var(--mute)}
+#grid{columns:260px;column-gap:16px}
+.card{break-inside:avoid;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--gold);border-radius:var(--r);padding:14px 16px;margin:0 0 16px;cursor:pointer}
+.card.link{border-left-color:var(--teal)}.card.file{border-left-color:var(--violet)}
+.card.pin{box-shadow:0 8px 22px #e9566f22;border-color:#f5b9c4}
+.card:hover{transform:translateY(-2px);transition:transform .15s}
+.k{font-size:13px;color:var(--mute)}.card h3{font-size:19px;line-height:1.25;margin:4px 0 6px;overflow-wrap:anywhere}
+.u{display:block;color:var(--teal);font-size:14px;overflow-wrap:anywhere;margin-bottom:6px}
+.tx{max-height:10.5em;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:15px}.tx a{color:var(--teal)}
+.ck{display:flex;gap:8px;align-items:flex-start}.ck input{margin-top:5px;accent-color:var(--teal)}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tg span{font-size:12.5px;background:#fff1c2;border-radius:999px;padding:2px 10px}
+.tg .due{background:#ffd9df;color:#b02343;font-weight:700}
+.empty{color:var(--mute);padding:30px 6px;text-align:center}
+dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);width:min(560px,calc(100vw - 32px));padding:22px;box-shadow:0 20px 60px #3a2f1d44}
+dialog::backdrop{background:#3a2f1d55}
+dialog label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+dialog textarea{min-height:130px}dialog h2{margin-bottom:6px}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.acts .l{margin-right:auto}
+.idea{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+#aiout,.msgs{white-space:pre-wrap;overflow-wrap:anywhere}.msgs{max-height:42vh;overflow:auto;margin:10px 0}
+.m{padding:8px 12px;border-radius:14px;margin:6px 0;background:#fff;border:2px solid var(--line)}.m.me{background:#d9f4ee;border-color:#a8e2d9;margin-left:24px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0}
+#lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}#lock[hidden]{display:none}
+#lock div{background:var(--paper);border:2px solid var(--line);border-radius:26px;padding:28px;width:min(380px,100%);text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}#toast.on{opacity:1}
+@media(max-width:760px){.lay{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:6px}nav button{white-space:nowrap;gap:6px}nav h4{display:none}#q{max-width:none;flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header>
+<div class="logo"><svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c84c"/><stop offset="1" stop-color="#e9708a"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#g)"/><text x="256" y="360" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="320" fill="#fffdf5">F</text></svg><div>Fuku<small data-i="sub"></small></div></div>
+<input type="search" id="q" data-p="search">
+<button id="bIdeas" data-i="ideas"></button><button id="bAsk" data-i="ask"></button><button id="bSet" data-i="set"></button><button id="bLang">ES</button>
+</header>
+<section class="cap"><textarea id="cap" data-p="cap"></textarea>
+<div class="row"><label class="btn">📎 <span data-i="attach"></span><input type="file" id="fi" multiple hidden></label><button class="pri" id="add" data-i="add"></button></div></section>
+<div class="lay"><nav id="nav"></nav><section id="grid"></section></div>
+</div>
+
+<dialog id="ed"><h2 id="edh"></h2>
+<label data-i="title"></label><input type="text" id="eT">
+<div id="eUw"><label data-i="url"></label><input type="url" id="eU"></div>
+<label data-i="text"></label><textarea id="eX"></textarea>
+<label data-i="tg"></label><input type="text" id="eG">
+<label data-i="col"></label><input type="text" id="eC" list="cl"><datalist id="cl"></datalist>
+<label data-i="rem"></label><input type="date" id="eR">
+<label><input type="checkbox" id="eP"> <span data-i="pn"></span></label>
+<div class="acts"><button class="l danger" id="eD" data-i="del"></button><button id="eF" data-i="dl"></button><button id="eN" data-i="cn"></button><button class="pri" id="eS" data-i="sv"></button></div></dialog>
+
+<dialog id="di"><h2 data-i="ideas"></h2><div id="il"></div><p class="hint" data-i="aiNote"></p><div id="aiout"></div>
+<div class="acts"><button id="iC" data-i="cn"></button><button class="pri" id="iA" data-i="aiIdeas"></button></div></dialog>
+
+<dialog id="dc"><h2 data-i="ask"></h2><div class="msgs" id="ms"></div>
+<input type="text" id="ci" data-p="askph"><div class="acts"><button id="cC" data-i="cn"></button><button class="pri" id="cS" data-i="send"></button></div></dialog>
+
+<dialog id="ds"><h2 data-i="set"></h2>
+<label data-i="bk"></label><div class="row" style="justify-content:flex-start"><button id="sE" data-i="exp"></button><label class="btn"><span data-i="imp"></span><input type="file" id="sI" accept=".zip" hidden></label></div>
+<p class="hint" data-i="expNote"></p>
+<label data-i="pwh"></label><div id="pwb"></div>
+<label data-i="wk"></label><input type="url" id="sW" placeholder="https://fuku.paniaguai.workers.dev"><p class="hint" data-i="wkh"></p>
+<div class="acts"><button id="sC" data-i="cn"></button><button class="pri" id="sS" data-i="sv"></button></div></dialog>
+
+<div id="lock" hidden><div><h2>Fuku</h2><p data-i="lockp"></p><input type="password" id="lp" data-p="pw"><p class="hint" id="le"></p><button class="pri" id="lb" data-i="unl"></button></div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const L={
+en:{sub:'Keep everything. Find it fast.',search:'Search everything…',cap:'Write a note, paste a link or drop a file. Add #tags.',add:'Save',attach:'Attach files',all:'Everything',pin:'Pinned',note:'Notes',link:'Links',file:'Files',due:'Due',cols:'Collections',tags:'Tags',ideas:'Ideas',ask:'Ask Fuku',set:'Settings',exp:'Export ZIP',imp:'Import ZIP',bk:'Backup',expNote:'The ZIP is not encrypted. It holds readable notes, a links list and your files.',title:'Title',url:'Link',text:'Text (use "- [ ]" for a checklist)',tg:'Tags, separated by commas',col:'Collection',rem:'Remind me on',pn:'Pin to the top',sv:'Save',cn:'Close',del:'Delete',dl:'Download file',empty:'Nothing here yet. Write your first note above.',unl:'Unlock',pw:'Password',lockp:'Enter your password to open your items.',bad:'Wrong password.',pwh:'Password (optional)',pwNew:'New password',pwSet:'Turn on password',pwOff:'Turn off password',pwWarn:'Your items will be encrypted on this device. If you forget the password, they cannot be recovered. Export a backup first.',lockNow:'Lock now',wk:'Cloudflare worker URL (optional)',wkh:'Adds link titles and an AI proxy. See worker.js.',aiIdeas:'More ideas with AI',aiNote:'Pressing the AI button sends only titles, tags and domains.',askph:'Ask about your notes…',send:'Send',saved:'Saved',confirm:'Delete this item?',exported:'Backup downloaded',aiErr:'AI is not available right now. Try again later.',badzip:'This file is not a Fuku backup.',
+imported:n=>`${n} new items imported`,dueN:n=>`${n} reminder(s) due`,pwOn:'Password is on',pwDone:'Password turned on',pwGone:'Password turned off',
+i_none:'Save a few items and Fuku will start suggesting ideas.',i_tag:(t,n)=>`You keep a lot about #${t} (${n} items). Give it its own collection?`,i_dom:(d,n)=>`${n} links come from ${d}. Make a reading list from them.`,i_stale:n=>`${n} notes have not been touched for over a month. Finish, review or delete them.`,i_chk:n=>`${n} unchecked tasks are waiting in your notes.`,i_untag:n=>`${n} items have no tag or collection. A few tags make them easy to find.`,i_due:n=>`${n} reminders are due now.`},
+es:{sub:'Guarda todo. Encuéntralo rápido.',search:'Buscar en todo…',cap:'Escribe una nota, pega un enlace o suelta un archivo. Añade #etiquetas.',add:'Guardar',attach:'Adjuntar archivos',all:'Todo',pin:'Fijados',note:'Notas',link:'Enlaces',file:'Archivos',due:'Pendientes',cols:'Colecciones',tags:'Etiquetas',ideas:'Ideas',ask:'Pregunta a Fuku',set:'Ajustes',exp:'Exportar ZIP',imp:'Importar ZIP',bk:'Copia de seguridad',expNote:'El ZIP no está cifrado. Contiene notas legibles, una lista de enlaces y tus archivos.',title:'Título',url:'Enlace',text:'Texto (usa "- [ ]" para una lista de tareas)',tg:'Etiquetas, separadas por comas',col:'Colección',rem:'Recuérdamelo el',pn:'Fijar arriba',sv:'Guardar',cn:'Cerrar',del:'Eliminar',dl:'Descargar archivo',empty:'Aún no hay nada. Escribe tu primera nota arriba.',unl:'Desbloquear',pw:'Contraseña',lockp:'Escribe tu contraseña para abrir tus elementos.',bad:'Contraseña incorrecta.',pwh:'Contraseña (opcional)',pwNew:'Nueva contraseña',pwSet:'Activar contraseña',pwOff:'Desactivar contraseña',pwWarn:'Tus elementos se cifrarán en este dispositivo. Si olvidas la contraseña, no se pueden recuperar. Exporta una copia antes.',lockNow:'Bloquear ahora',wk:'URL del worker de Cloudflare (opcional)',wkh:'Añade títulos de enlaces y un proxy de IA. Mira worker.js.',aiIdeas:'Más ideas con IA',aiNote:'El botón de IA envía solo títulos, etiquetas y dominios.',askph:'Pregunta sobre tus notas…',send:'Enviar',saved:'Guardado',confirm:'¿Eliminar este elemento?',exported:'Copia descargada',aiErr:'La IA no está disponible ahora. Inténtalo más tarde.',badzip:'Este archivo no es una copia de Fuku.',
+imported:n=>`${n} elementos nuevos importados`,dueN:n=>`${n} recordatorio(s) pendientes`,pwOn:'La contraseña está activada',pwDone:'Contraseña activada',pwGone:'Contraseña desactivada',
+i_none:'Guarda unos cuantos elementos y Fuku empezará a sugerirte ideas.',i_tag:(t,n)=>`Guardas mucho sobre #${t} (${n} elementos). ¿Le damos su propia colección?`,i_dom:(d,n)=>`${n} enlaces vienen de ${d}. Crea una lista de lectura con ellos.`,i_stale:n=>`${n} notas llevan más de un mes sin tocarse. Termínalas, revísalas o elimínalas.`,i_chk:n=>`${n} tareas sin marcar esperan en tus notas.`,i_untag:n=>`${n} elementos no tienen etiqueta ni colección. Unas etiquetas los harán fáciles de encontrar.`,i_due:n=>`${n} recordatorios vencen ya.`}};
+let lang=localStorage.getItem('fuku-lang')||(navigator.language.startsWith('es')?'es':'en');
+const t=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return u}};
+const DEFAULT_WORKER='https://fuku.paniaguai.workers.dev';
+let items=[],key=null,lockCfg=null,S={f:'all',q:'',worker:''},cur=null,timer,hist=[];
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* storage */
+const db=new Promise((res,rej)=>{const r=indexedDB.open('fuku',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'});r.result.createObjectStore('cfg')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(s,m,f)=>{const d=await db;return new Promise((res,rej)=>{const T=d.transaction(s,m),q=f(T.objectStore(s));T.oncomplete=()=>res(q&&q.result);T.onerror=()=>rej(T.error)})};
+const cfgGet=k=>tx('cfg','readonly',o=>o.get(k)),cfgSet=(k,v)=>tx('cfg','readwrite',o=>o.put(v,k));
+const enc=new TextEncoder(),dec=new TextDecoder();
+async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(buf){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}}
+const open=o=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.ct);
+async function put(it){const{bytes,...meta}=it;let m=meta,f=bytes||null;
+ if(key){m=await seal(enc.encode(JSON.stringify(meta)));if(f)f=await seal(f)}
+ await tx('items','readwrite',o=>o.put({id:it.id,e:!!key,m,f}))}
+async function load(){const all=await tx('items','readonly',o=>o.getAll());items=[];
+ for(const r of all){let m=r.m,f=r.f;if(r.e){m=JSON.parse(dec.decode(await open(r.m)));if(f)f=await open(f)}items.push({...m,bytes:f||undefined})}}
+const del=id=>tx('items','readwrite',o=>o.delete(id));
+
+/* items */
+const base=type=>({id:crypto.randomUUID(),type,title:'',text:'',url:'',tags:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
+async function add(){const raw=$('#cap').value.trim();if(!raw)return;
+ const re=/(^|\s)#([\p{L}\d_-]+)/gu,tags=[...raw.matchAll(re)].map(m=>m[2].toLowerCase()),text=raw.replace(re,' ').replace(/[ \t]+\n/g,'\n').trim();
+ const lines=text.split('\n'),isUrl=/^https?:\/\/\S+$/.test(text),it=base(isUrl?'link':'note');it.tags=[...new Set(tags)];
+ if(isUrl){it.url=text;it.title=host(text)}else{it.title=lines[0].slice(0,80);it.text=lines.length>1?lines.slice(1).join('\n'):(lines[0].length>80?lines[0]:'')}
+ items.push(it);await put(it);$('#cap').value='';render();if(isUrl)prev(it)}
+async function prev(it){if(!S.worker)return;try{const r=await fetch(S.worker.replace(/\/$/,'')+'/preview?url='+encodeURIComponent(it.url)),j=await r.json();
+ if(j.title){it.title=j.title.slice(0,120);if(j.description&&!it.text)it.text=j.description.slice(0,300);await put(it);render()}}catch{}}
+async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.bytes=await f.arrayBuffer();items.push(it);await put(it)}render();toast(t('saved'))}
+const vis=()=>{const q=S.q.toLowerCase(),f=S.f;return items.filter(i=>{
+ if(f==='pin'&&!i.pin)return 0;if(['note','link','file'].includes(f)&&i.type!==f)return 0;
+ if(f==='due'&&!(i.remind&&i.remind<=today()))return 0;
+ if(f.startsWith('c:')&&i.col!==f.slice(2))return 0;if(f.startsWith('t:')&&!i.tags.includes(f.slice(2)))return 0;
+ return !q||[i.title,i.text,i.url,i.col,i.tags.join(' '),i.file?.name].join(' ').toLowerCase().includes(q)}).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.updated-a.updated)};
+function fmt(i){return (i.text||'').split('\n').slice(0,40).map((l,n)=>{const m=l.match(/^- \[( |x)\] (.*)/i);
+ if(m)return`<label class="ck"><input type="checkbox" data-id="${i.id}" data-n="${n}" ${m[1]!==' '?'checked':''}><span>${esc(m[2])}</span></label>`;
+ return`<div>${esc(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')||'&nbsp;'}</div>`}).join('')}
+function render(){
+ const cols=[...new Set(items.map(i=>i.col).filter(Boolean))].sort(),tg={};items.forEach(i=>i.tags.forEach(x=>tg[x]=(tg[x]||0)+1));
+ const b=(f,l,n)=>`<button data-f="${esc(f)}" class="${S.f===f?'on':''}"><span>${l}</span><i>${n}</i></button>`,c=ty=>items.filter(i=>i.type===ty).length;
+ $('#nav').innerHTML=b('all',t('all'),items.length)+b('pin','📌 '+t('pin'),items.filter(i=>i.pin).length)+b('note','📝 '+t('note'),c('note'))+b('link','🔗 '+t('link'),c('link'))+b('file','📎 '+t('file'),c('file'))+b('due','⏰ '+t('due'),items.filter(i=>i.remind&&i.remind<=today()).length)
+ +(cols.length?`<h4>${t('cols')}</h4>`+cols.map(x=>b('c:'+x,'📁 '+esc(x),items.filter(i=>i.col===x).length)).join(''):'')
+ +(Object.keys(tg).length?`<h4>${t('tags')}</h4>`+Object.entries(tg).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([x,n])=>b('t:'+x,'#'+esc(x),n)).join(''):'');
+ $('#cl').innerHTML=cols.map(x=>`<option value="${esc(x)}">`).join('');
+ const v=vis();$('#grid').innerHTML=v.length?v.map(i=>`<article class="card ${i.type} ${i.pin?'pin':''}" data-id="${i.id}"><div class="k">${{note:'📝',link:'🔗',file:'📎'}[i.type]} ${esc(i.col||'')}</div><h3>${esc(i.title||i.url||'—')}</h3>${i.url?`<a class="u" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(host(i.url))}</a>`:''}${i.file?`<span class="u">${esc(i.file.name)} · ${Math.max(1,Math.round(i.file.size/1024))} KB</span>`:''}<div class="tx">${fmt(i)}</div><div class="tg">${i.tags.map(x=>`<span>#${esc(x)}</span>`).join('')}${i.remind?`<span class="${i.remind<=today()?'due':''}">⏰ ${esc(i.remind)}</span>`:''}</div></article>`).join(''):`<p class="empty">${t('empty')}</p>`}
+
+/* editor */
+function edit(id){cur=items.find(i=>i.id===id);if(!cur)return;$('#edh').textContent={note:'📝',link:'🔗',file:'📎'}[cur.type]+' '+t(cur.type);
+ $('#eT').value=cur.title;$('#eU').value=cur.url;$('#eX').value=cur.text;$('#eG').value=cur.tags.join(', ');$('#eC').value=cur.col;$('#eR').value=cur.remind;$('#eP').checked=cur.pin;
+ $('#eUw').hidden=cur.type==='file';$('#eF').hidden=!cur.bytes;$('#ed').showModal()}
+async function saveEd(){Object.assign(cur,{title:$('#eT').value.trim(),url:$('#eU').value.trim(),text:$('#eX').value,tags:[...new Set($('#eG').value.split(',').map(x=>x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean))],col:$('#eC').value.trim(),remind:$('#eR').value,pin:$('#eP').checked,updated:Date.now()});
+ await put(cur);$('#ed').close();render()}
+
+/* ideas + ai */
+function ideaList(){const o=[],tg={},dm={},now=Date.now();
+ items.forEach(i=>{i.tags.forEach(x=>tg[x]=(tg[x]||0)+1);if(i.url)dm[host(i.url)]=(dm[host(i.url)]||0)+1});
+ const top=obj=>Object.entries(obj).sort((a,b)=>b[1]-a[1])[0],tt=top(tg),dd=top(dm);
+ const due=items.filter(i=>i.remind&&i.remind<=today()).length,stale=items.filter(i=>i.type==='note'&&now-i.updated>2592e6).length,
+ chk=items.reduce((n,i)=>n+((i.text||'').match(/^- \[ \]/gm)||[]).length,0),un=items.filter(i=>!i.tags.length&&!i.col).length;
+ if(due)o.push(t('i_due',due));if(chk)o.push(t('i_chk',chk));if(tt&&tt[1]>=3)o.push(t('i_tag',tt[0],tt[1]));if(dd&&dd[1]>=3)o.push(t('i_dom',dd[0],dd[1]));if(stale)o.push(t('i_stale',stale));if(un>=3)o.push(t('i_untag',un));
+ return o.length?o:[t('i_none')]}
+async function ai(messages){const w=S.worker.replace(/\/$/,'');const r=await fetch(w?w+'/chat':'https://text.pollinations.ai/openai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'openai',messages})});if(!r.ok)throw 0;return (await r.json()).choices[0].message.content}
+const sys=()=>lang==='es'?'Responde en español, con calidez y brevedad.':'Answer in English, warmly and briefly.';
+async function aiIdeas(){const sum=items.slice(0,80).map(i=>`${i.type}: ${i.title}${i.tags.length?' #'+i.tags.join(' #'):''}${i.url?' ('+host(i.url)+')':''}`).join('\n');
+ $('#aiout').textContent='…';try{$('#aiout').textContent=await ai([{role:'system',content:'You are Fuku, a notes assistant. '+sys()},{role:'user',content:'Here are my saved items. Suggest 5 useful ideas: projects, connections between items, things to revisit.\n'+sum}])}catch{$('#aiout').textContent=t('aiErr')}}
+async function ask(){const q=$('#ci').value.trim();if(!q)return;$('#ci').value='';hist.push({role:'user',content:q});msgs();
+ const ctx=items.slice().sort((a,b)=>b.updated-a.updated).map(i=>`[${i.type}] ${i.title} | ${i.tags.join(',')} | ${i.url||''} | ${(i.text||'').slice(0,200)}`).join('\n').slice(0,7000);
+ try{const a=await ai([{role:'system',content:'You are Fuku. Answer using only the user notes below. If you cannot find it, say so. '+sys()+'\nNOTES:\n'+ctx},...hist.slice(-6)]);hist.push({role:'assistant',content:a})}catch{hist.push({role:'assistant',content:t('aiErr')})}msgs()}
+const msgs=()=>{$('#ms').innerHTML=hist.map(m=>`<div class="m ${m.role==='user'?'me':''}">${esc(m.content)}</div>`).join('');$('#ms').scrollTop=1e9};
+
+/* backup */
+const slug=s=>(s||'note').toLowerCase().replace(/[^\p{L}\d]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'note';
+async function exportZip(){const z=new JSZip(),idx=[];let md='';
+ for(const i of items){const{bytes,...m}=i;idx.push(m);if(bytes)z.file('files/'+i.id+'-'+i.file.name,bytes);
+  if(i.type==='note')z.file('notes/'+slug(i.title)+'-'+i.id.slice(0,4)+'.md',`# ${i.title}\n\n${i.text||''}\n`);
+  if(i.type==='link')md+=`- [${i.title||i.url}](${i.url}) ${i.tags.map(x=>'#'+x).join(' ')}\n`}
+ z.file('links.md',md);z.file('fuku.json',JSON.stringify({app:'fuku',v:1,items:idx},null,1));
+ const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));a.download='fuku-backup-'+today()+'.zip';a.click();toast(t('exported'))}
+async function importZip(f){try{const z=await JSZip.loadAsync(f),j=JSON.parse(await z.file('fuku.json').async('string'));if(j.app!=='fuku')throw 0;let n=0;
+ for(const m of j.items){if(items.some(i=>i.id===m.id))continue;const it={...m},p=Object.keys(z.files).find(k=>k.startsWith('files/'+m.id+'-'));if(p)it.bytes=await z.file(p).async('arraybuffer');items.push(it);await put(it);n++}
+ render();toast(t('imported',n))}catch{toast(t('badzip'))}}
+
+/* password + lock */
+function setBox(){$('#pwb').innerHTML=lockCfg?`<p class="hint">${t('pwOn')}</p><div class="row" style="justify-content:flex-start"><button id="pOff">${t('pwOff')}</button><button id="pLock">${t('lockNow')}</button></div>`
+ :`<input type="password" id="pNew" placeholder="${t('pwNew')}"><p class="hint">${t('pwWarn')}</p><button id="pSet">${t('pwSet')}</button>`;
+ $('#pSet')&&($('#pSet').onclick=async()=>{const p=$('#pNew').value;if(p.length<4)return;const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);lockCfg={salt,chk:await seal(enc.encode('fuku'))};await cfgSet('lock',lockCfg);for(const i of items)await put(i);arm();setBox();toast(t('pwDone'))});
+ $('#pOff')&&($('#pOff').onclick=async()=>{key=null;lockCfg=null;await cfgSet('lock',null);for(const i of items)await put(i);clearTimeout(timer);setBox();toast(t('pwGone'))});
+ $('#pLock')&&($('#pLock').onclick=()=>{$('#ds').close();doLock()})}
+function doLock(){key=null;items=[];render();$('#lock').hidden=false;$('#lp').value='';$('#lp').focus()}
+async function unlock(){try{key=await derive($('#lp').value,lockCfg.salt);await open(lockCfg.chk);await load();$('#lock').hidden=true;$('#le').textContent='';render();arm()}catch{key=null;$('#le').textContent=t('bad')}}
+function arm(){clearTimeout(timer);if(key)timer=setTimeout(doLock,3e5)}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,arm));
+
+/* ui */
+function applyLang(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));$('#bLang').textContent=lang==='en'?'ES':'EN';render()}
+$('#bLang').onclick=()=>{lang=lang==='en'?'es':'en';localStorage.setItem('fuku-lang',lang);applyLang()};
+$('#add').onclick=add;$('#cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()};
+$('#fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+$('#q').oninput=e=>{S.q=e.target.value;render()};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){S.f=b.dataset.f;render()}};
+$('#grid').onclick=async e=>{const c=e.target.closest('.card');if(!c)return;
+ if(e.target.type==='checkbox'){const it=items.find(i=>i.id===e.target.dataset.id),ls=it.text.split('\n'),n=+e.target.dataset.n;ls[n]=ls[n].replace(/^- \[( |x)\]/i,e.target.checked?'- [x]':'- [ ]');it.text=ls.join('\n');it.updated=Date.now();await put(it);return}
+ if(e.target.closest('a'))return;edit(c.dataset.id)};
+$('#eS').onclick=saveEd;$('#eN').onclick=()=>$('#ed').close();
+$('#eD').onclick=async()=>{if(confirm(t('confirm'))){items=items.filter(i=>i!==cur);await del(cur.id);$('#ed').close();render()}};
+$('#eF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cur.bytes],{type:cur.file.type}));a.download=cur.file.name;a.click()};
+$('#bIdeas').onclick=()=>{$('#il').innerHTML=ideaList().map(x=>`<div class="idea">${esc(x)}</div>`).join('');$('#aiout').textContent='';$('#di').showModal()};
+$('#iC').onclick=()=>$('#di').close();$('#iA').onclick=aiIdeas;
+$('#bAsk').onclick=()=>{msgs();$('#dc').showModal()};$('#cC').onclick=()=>$('#dc').close();$('#cS').onclick=ask;$('#ci').onkeydown=e=>{if(e.key==='Enter')ask()};
+$('#bSet').onclick=()=>{$('#sW').value=S.worker;setBox();$('#ds').showModal()};$('#sC').onclick=()=>$('#ds').close();
+$('#sS').onclick=async()=>{S.worker=$('#sW').value.trim();await cfgSet('worker',S.worker);$('#ds').close();toast(t('saved'))};
+$('#sE').onclick=exportZip;$('#sI').onchange=e=>{if(e.target.files[0])importZip(e.target.files[0]);e.target.value=''};
+$('#lb').onclick=unlock;$('#lp').onkeydown=e=>{if(e.key==='Enter')unlock()};
+
+(async()=>{S.worker=(await cfgGet('worker'))||DEFAULT_WORKER;lockCfg=(await cfgGet('lock'))||null;applyLang();
+ if(lockCfg){$('#lock').hidden=false}else{await load();render();const d=items.filter(i=>i.remind&&i.remind<=today()).length;if(d)toast(t('dueN',d))}
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script></body></html>
