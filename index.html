@@ -272,9 +272,14 @@ const open=o=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.ct);
 async function put(it){const{bytes,...meta}=it;let m=meta,f=bytes||null;
  if(key){m=await seal(enc.encode(JSON.stringify(meta)));if(f)f=await seal(f)}
  await rec.put({id:it.id,e:!!key,m,f})}
-async function load(){const all=await rec.getAll();items=[];
- for(const r of all){let m=r.m,f=r.f;if(r.e){m=JSON.parse(dec.decode(await open(r.m)));if(f)f=await open(f)}items.push({...m,bytes:f||undefined})}}
-const del=id=>rec.del(id);
+let DEAD=new Set();
+const deadLoad=async()=>{let a=[];try{a=JSON.parse(ls.get('fuku-dead')||'[]')}catch{}try{const c=await cfgGet('dead');if(Array.isArray(c))a=a.concat(c)}catch{}DEAD=new Set(a)};
+const deadSave=async()=>{const a=[...DEAD].slice(-5000);ls.set('fuku-dead',JSON.stringify(a));try{await cfgSet('dead',a)}catch{}};
+async function load(){await deadLoad();const all=await rec.getAll();items=[];const seen=new Set();
+ for(const r of all){if(r.id==null||seen.has(r.id))continue;seen.add(r.id);
+  if(DEAD.has(r.id)){try{await rec.del(r.id)}catch{}continue}
+  try{let m=r.m,f=r.f;if(r.e){m=JSON.parse(dec.decode(await open(r.m)));if(f)f=await open(f)}items.push({...m,id:r.id,bytes:f||undefined})}catch(e){if(r.e)throw e}}}
+const del=async id=>{await rec.del(id);try{const d=await db;if(d){const left=await run(d,'items','readonly',o=>o.get(id));if(left)await rec.del(id)}}catch{}};
 
 /* items */
 const base=type=>({id:uid(),type,title:'',text:'',url:'',tags:S.f.startsWith('t:')?[S.f.slice(2)]:[],col:S.f.startsWith('c:')?S.f.slice(2):'',pin:false,remind:'',created:Date.now(),updated:Date.now()});
@@ -287,7 +292,7 @@ async function add(){const raw=$('#cap').value.trim();if(!raw)return;catWave();
  items.push(it);$('#cap').value='';reveal(it);render();toast(t('saved'));try{await put(it)}catch(e){fail(e)}if(isUrl)prev(it).then(()=>autoTag(it));else autoTag(it)}
 async function prev(it){if(!S.worker)return;try{const r=await fetch(S.worker.replace(/\/$/,'')+'/preview?url='+encodeURIComponent(it.url)),j=await r.json();
  if(j.title){it.title=j.title.slice(0,120);if(j.description&&!it.text)it.text=j.description.slice(0,300);await put(it);render()}}catch{}}
-async function addFiles(fl){for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.path=f._p||f.webkitRelativePath||'';if(it.path.includes('/'))it.col=it.col||it.path.split('/')[0];else it.path='';it.bytes=await f.arrayBuffer();items.push(it);reveal(it);render();await put(it)}toast(t('saved'))}
+async function addFiles(fl){fl=[...fl];const zs=fl.filter(f=>/\.zip$/i.test(f.name)||f.type==='application/zip'||f.type==='application/x-zip-compressed');fl=fl.filter(f=>!zs.includes(f));for(const z of zs)await importZip(z);let k=0;for(const f of fl){const it=base('file');it.title=f.name;it.file={name:f.name,type:f.type,size:f.size};it.path=f._p||f.webkitRelativePath||'';if(it.path.includes('/'))it.col=it.col||it.path.split('/')[0];else it.path='';it.bytes=await f.arrayBuffer();items.push(it);try{await put(it)}catch(e){fail(e)}if(++k%25===0)render()}if(fl.length){reveal(items[items.length-1]);render();toast(t('saved'))}}
 function reveal(it){if(vis().includes(it))return;S.q='';$('#q').value='';if(!vis().includes(it))S.f=it.type}
 const vis=()=>{const q=S.q.toLowerCase(),f=S.f;return items.filter(i=>{
  if(f==='trash'){if(!i.trash)return 0}else{if(i.trash)return 0;if(f==='arc'){if(!i.arch)return 0}else if(i.arch)return 0}if(f==='pin'&&!i.pin)return 0;if(['note','link','file','email'].includes(f)&&i.type!==f)return 0;
@@ -356,21 +361,22 @@ async function exportZip(){const a=document.createElement('a');a.href=URL.create
 const ab=u=>u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength);
 const say=m=>{toast(m,5000);const e=$('#impMsg');if(e)e.textContent=m};
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf',mp3:'audio/mpeg',mp4:'video/mp4',txt:'text/plain',json:'application/json'};
+const safePut=async it=>{try{await put(it)}catch(e){fail(e)}};
 async function importGeneric(z){let n=0;const re=/(^|\s)#([\p{L}\d_-]+)/gu,tg=s=>[...new Set([...s.matchAll(re)].map(m=>m[2].toLowerCase()))];
  for(const[k,d]of Object.entries(z)){if(k.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(k))continue;const nm=k.split('/').pop(),low=((nm.match(/\.([^.]+)$/)||[])[1]||'').toLowerCase(),dir=k.includes('/')?k.split('/')[0]:'';
   if(low==='md'||low==='txt'){const raw=dec.decode(d);
-   if(/^links\.md$/i.test(nm)){for(const ln of raw.split('\n')){const m=ln.match(/^- \[(.*?)\]\((\S+?)\)\s*(.*)$/);if(!m||items.some(i=>i.url===m[2]))continue;const it=base('link');it.url=m[2];it.title=m[1];it.tags=tg(m[3]);items.push(it);await put(it);n++}continue}
+   if(/^links\.md$/i.test(nm)){for(const ln of raw.split('\n')){const m=ln.match(/^- \[(.*?)\]\((\S+?)\)\s*(.*)$/);if(!m||items.some(i=>i.url===m[2]))continue;const it=base('link');it.url=m[2];it.title=m[1];it.tags=tg(m[3]);items.push(it);await safePut(it);n++}continue}
    const lines=raw.trim().split('\n'),title=(lines[0].replace(/^#+\s*/,'').trim()||nm.replace(/\.[^.]+$/,'')).slice(0,80),body=lines.slice(1).join('\n').trim();
-   if(!raw.trim()||items.some(i=>i.type==='note'&&i.title===title&&(i.text||'')===body))continue;const it=base('note');it.title=title;it.text=body;it.tags=tg(raw);if(dir)it.col=dir;items.push(it);await put(it);n++;continue}
+   if(!raw.trim()||items.some(i=>i.type==='note'&&i.title===title&&(i.text||'')===body))continue;const it=base('note');it.title=title;it.text=body;it.tags=tg(raw);if(dir)it.col=dir;items.push(it);await safePut(it);n++;continue}
   if(items.some(i=>i.type==='file'&&i.title===nm&&i.file&&i.file.size===d.length))continue;
-  const it=base('file');it.title=nm;it.file={name:nm,type:MIME[low]||'',size:d.length};it.path=k;if(dir)it.col=dir;it.bytes=ab(d);items.push(it);await put(it);n++}
+  const it=base('file');it.title=nm;it.file={name:nm,type:MIME[low]||'',size:d.length};it.path=k;if(dir)it.col=dir;it.bytes=ab(d);items.push(it);await safePut(it);n++}
  render();say(n?t('imported',n):t('imported',0))}
 async function importZip(f){try{say('…');const z=await zipR(await f.arrayBuffer()),dk=Object.keys(z).find(k=>/(^|\/)(fuku|manifest)\.json$/.test(k)&&/"app"\s*:\s*"fuku"/.test(dec.decode(z[k]).slice(0,400))),dj=dk&&z[dk];if(!dj)return await importGeneric(z);const j=JSON.parse(dec.decode(dj));if(j.app!=='fuku'||j.locked)throw 0;let n=0;
- for(const m of j.items){if(m.type==='folder'||items.some(i=>i.id===m.id))continue;const it={...m};
+ for(const m of j.items){if(m.type==='folder'||(m.id&&items.some(i=>i.id===m.id)))continue;const it={...m};if(!it.id||typeof it.id!=='string')it.id=uid();DEAD.delete(it.id);
   if(j.schema){it.text=m.body||'';it.pin=!!m.pinned;it.arch=!!m.archived;it.url=m.url||'';it.tags=m.tags||[];it.remind='';it.col=m.path&&m.path.includes('/')?m.path.split('/')[0]:'';if(m.type==='file')it.file={name:m.title,type:m.mime||'',size:m.size||0}}
   const p=j.schema?m.filePath:Object.keys(z).find(k=>k.includes('files/'+m.id+'-'));if(p&&z[p])it.bytes=ab(z[p]);
-  items.push(it);await put(it);n++}
- render();say(t('imported',n))}catch(e){console.error(e);say(t('badzip'))}}
+  items.push(it);await safePut(it);n++}
+ await deadSave();render();say(t('imported',n))}catch(e){console.error(e);render();say(t('badzip'))}}
 const bk=()=>S.worker.replace(/\/$/,'')+'/backup',auth=()=>({authorization:'Bearer '+(S.token||'')});
 async function push(){try{const r=await fetch(bk(),{method:'PUT',headers:auth(),body:await buildZip()});if(!r.ok)throw 0;say(t('pushed'))}catch{say(t('pushErr'))}}
 async function pull(){try{const r=await fetch(bk(),{headers:auth()});if(!r.ok)throw 0;await importZip(new File([await r.blob()],'r.zip'))}catch{say(t('pushErr'))}}
@@ -379,7 +385,7 @@ async function oldImport(){let n=0;try{const dbs=indexedDB.databases?await index
  const all=await new Promise(res=>{const q=d.transaction('items').objectStore('items').getAll();q.onsuccess=()=>res(q.result)});let root=null;try{root=await navigator.storage.getDirectory()}catch{}
  for(const o of all){if(o.enc||o.type==='folder'||items.some(i=>i.id===o.id))continue;const it={...o,text:o.body||'',pin:!!o.pinned,arch:!!o.archived,url:o.url||'',tags:o.tags||[],remind:'',col:o.path&&o.path.includes('/')?o.path.split('/')[0]:''};
   if(o.type==='file'){it.file={name:o.title,type:o.mime||'',size:o.size||0};let b=null;try{b=o.store==='opfs'?await(await root.getFileHandle(o.id)).getFile():await new Promise(res=>{const q=d.transaction('blobs').objectStore('blobs').get(o.id);q.onsuccess=()=>res(q.result)})}catch{}if(!b)continue;it.bytes=await b.arrayBuffer()}
-  items.push(it);await put(it);n++}d.close()}catch{}render();toast(t('imported',n))}
+  items.push(it);await safePut(it);n++}d.close()}catch{}render();toast(t('imported',n))}
 
 /* password + lock */
 function setBox(){$('#pwb').innerHTML=lockCfg?`<p class="hint">${t('pwOn')}</p><div class="row" style="justify-content:flex-start"><button id="pOff">${t('pwOff')}</button><button id="pLock">${t('lockNow')}</button></div>`
@@ -462,9 +468,9 @@ function toggleSel(id){SEL.has(id)?SEL.delete(id):SEL.add(id);render()}
 const picked=()=>items.filter(i=>SEL.has(i.id));
 function undoBar(msg,fn,ms=8000){const el=$('#toast');el.textContent=msg+' ';const b=document.createElement('button');b.textContent=t('undo');b.onclick=async()=>{b.disabled=true;await fn();el.classList.remove('on');el.style.pointerEvents=''};el.append(b);el.style.pointerEvents='auto';el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{el.classList.remove('on');el.style.pointerEvents=''},ms)}
 async function setTrash(ids,v){for(const id of ids){const it=items.find(i=>i.id===id);if(!it)continue;it.trash=v;try{await put(it)}catch(e){fail(e)}}}
-async function trashItems(ids){await setTrash(ids,Date.now());SEL.clear();backToAll();render();undoBar(t('trashed')+(ids.length>1?' ('+ids.length+')':''),async()=>{await setTrash(ids,0);render()})}
+async function trashItems(ids){ids=[...new Set(ids)];await setTrash(ids,Date.now());SEL.clear();backToAll();render();undoBar(t('trashed')+(ids.length>1?' ('+ids.length+')':''),async()=>{await setTrash(ids,0);render()})}
 async function restoreItems(ids){await setTrash(ids,0);SEL.clear();backToAll();render();toast(t('restored'))}
-async function purgeItems(ids){for(const id of ids){items=items.filter(i=>i.id!==id);try{await del(id)}catch(e){fail(e)}}SEL.clear();backToAll();render()}
+async function purgeItems(ids){ids=[...new Set(ids)];const S2=new Set(ids);items=items.filter(i=>!S2.has(i.id));ids.forEach(id=>DEAD.add(id));await deadSave();for(const id of ids){try{await del(id)}catch(e){fail(e)}}SEL.clear();backToAll();render()}
 async function purgeOld(){const old=items.filter(i=>i.trash&&Date.now()-i.trash>30*864e5).map(i=>i.id);if(old.length)await purgeItems(old)}
 async function afterLoad(){await purgeOld();await takeShared()}
 $('#bSel').onclick=()=>{SELMODE=!SELMODE;SEL.clear();render()};
@@ -488,8 +494,8 @@ async function takeShared(){if(!/[?&]shared=1/.test(location.search))return;hist
   for(const k of await c.keys()){const r=await c.match(k);if(k.url.endsWith('/shared/meta'))meta=await r.json();else fl.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')||'file'),{type:r.headers.get('content-type')||''}));await c.delete(k)}
   S.f='all';let n=fl.length;if(fl.length)await addFiles(fl);
   const tx=(meta.text||'').trim(),url=meta.url||(tx.match(/https?:\/\/\S+/)||[''])[0],text=tx.replace(url,'').trim();
-  if(url){const it=base('link');it.url=url;it.title=meta.title||host(url);it.text=text;items.push(it);await put(it);n++;prev(it).then(()=>autoTag(it))}
-  else if(meta.title||text){const it=base('note');it.title=(meta.title||text.split('\n')[0]).slice(0,80);it.text=meta.title?text:text.split('\n').slice(1).join('\n');items.push(it);await put(it);n++;autoTag(it)}
+  if(url){const it=base('link');it.url=url;it.title=meta.title||host(url);it.text=text;items.push(it);await safePut(it);n++;prev(it).then(()=>autoTag(it))}
+  else if(meta.title||text){const it=base('note');it.title=(meta.title||text.split('\n')[0]).slice(0,80);it.text=meta.title?text:text.split('\n').slice(1).join('\n');items.push(it);await safePut(it);n++;autoTag(it)}
   render();if(n)toast(t('sharedOk',n))}catch{}}
 const capEl=$('.cap');['dragenter','dragover'].forEach(n=>capEl.addEventListener(n,e=>{if(hasF(e))capEl.classList.add('drag')}));
 ['dragleave','drop'].forEach(n=>capEl.addEventListener(n,e=>{if(n==='drop'||!capEl.contains(e.relatedTarget))capEl.classList.remove('drag')}));
