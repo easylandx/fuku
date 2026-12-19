@@ -21,3 +21,9 @@ PBKDF2-SHA256 (310k iterations) and AES-GCM encrypt item text and file bytes on 
 
 ## Privacy
 Ask Fuku sends the text of your notes to your worker. AI ideas send only titles, tags and domains.
+
+## Share into Fuku (Android Chrome and desktop Chrome/Edge, installed PWA)
+`manifest.json` declares a share target, so Fuku appears in the system Share menu for links, text, images and files. After updating, remove and reinstall the PWA once so the browser registers it. iOS Safari does not support share targets.
+
+## Select, trash and AI tags
+Select (top bar) lets you tag, move, pin, archive or delete many items at once. Deleted items go to the Trash for 30 days (restore, or delete forever). With a worker URL set and the password lock off, new notes and links get AI tag suggestions you can accept with one tap (Settings can turn this off).
